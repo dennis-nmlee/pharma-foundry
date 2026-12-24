@@ -54,7 +54,10 @@ test('Requires both votes and a launch. No legacy state is added by reading an o
   assert.equal(card(s),undefined)
   vote(s)
   const before=structuredClone(s)
-  assert.equal(card(s,'zh').title,'港湾渡轮')
+  assert.equal(card(s).title,'Hospital continuity fund')
+  assert.equal(card(s,'zh').title,'医院保供基金')
+  assert.deepEqual(card(s).actions.map(a=>a.label),['Sign supply pledge','Sign access pledge'])
+  assert.deepEqual(card(s,'zh').actions.map(a=>a.label),['签署保供承诺','签署普惠保供承诺'])
   assert.deepEqual(card(s).actions.map(a=>[a.id,a.cost]),[['ferry:0',2],['ferry:1',4]])
   assert.equal(F.act(s,'ferry:2'),false)
   assert.deepEqual(s,before)
@@ -63,7 +66,7 @@ test('Requires both votes and a launch. No legacy state is added by reading an o
   assert.ok(!Object.hasOwn(s,'ferry'))
   const founder=F.newGame('founder',1)
   vote(founder)
-  move(founder,'next','next')
+  move(founder,'discover:0')
   vote(founder)
   assert.equal(F.act(founder,'ferry:0'),false)
   assert.equal(card(founder),undefined)
@@ -75,7 +78,7 @@ test('Requires both votes and a launch. No legacy state is added by reading an o
   settle(founder)
 })
 
-for(const bid of [0,1])test('Bid '+bid+' posts one cost and exactly one payment at the third close',()=>{
+for(const bid of [0,1])test('Hospital pledge '+bid+' posts one cost and exactly one payment at the third close',()=>{
   let s=eligible()
   const cost=bid?4:2, payout=bid?12:6
   if(bid)move(s,'access:PF-104:0')
@@ -98,7 +101,8 @@ for(const bid of [0,1])test('Bid '+bid+' posts one cost and exactly one payment 
     assert.equal(s.rng,twin.rng)
   }
   assert.equal(card(s).stats['Checks passed'],'3 / 3')
-  assert.ok(s.log.some(([q,en,zh])=>q===3&&en.includes('Funding received')&&zh.includes('获得资助')))
+  assert.ok(s.log.some(([q,en,zh])=>q===3&&en.startsWith('Hospital continuity fund')&&
+    zh.startsWith('医院保供基金')&&en.includes('Funding received')&&zh.includes('获得资助')))
 })
 
 test('Broad shipment is required each time. Losing coverage in quarter three cancels the award.',()=>{
@@ -119,7 +123,7 @@ test('Broad shipment is required each time. Losing coverage in quarter three can
   settle(s)
   assert.deepEqual(s.ferry,{bid:1,start:1,done:2,status:'failed'})
   assert.equal(s.history.at(-1).finance,0)
-  assert.match(s.log[0][1],/No broad shipment/)
+  assert.match(s.log[0][1],/No broad-coverage product shipped/)
   move(s,'access:PF-104:0')
   settle(s)
   assert.equal(s.ferry.status,'failed')
@@ -147,7 +151,7 @@ test('Supply thresholds use this close only, with exact boundary, stock and broa
   assert.equal(boundary(1,10,10,0,1),'failed')
 })
 
-test('Malformed ferry records are preserved and cannot create a second payment',()=>{
+test('Malformed hospital pledges are preserved and cannot create a second payment',()=>{
   const s=eligible()
   move(s,'ferry:0')
   settle(s)
@@ -175,7 +179,7 @@ test('Malformed ferry records are preserved and cannot create a second payment',
   assert.equal(slot(s).status,'damaged')
 })
 
-test('Insolvency closes an unfinished route without a premature grant',()=>{
+test('Insolvency closes an unfinished pledge without a premature grant',()=>{
   const s=eligible()
   for(let i=0;i<6;i++)move(s,'next')
   move(s,'ferry:0',...Array(6).fill('hire'),'capacity','capacity')
@@ -187,7 +191,7 @@ test('Insolvency closes an unfinished route without a premature grant',()=>{
   assert.equal(F.act(s,'ferry:1'),false)
 })
 
-test('A news grant in quarter three posts alongside the ferry payment exactly once',()=>{
+test('A news grant in quarter three posts alongside the hospital funding exactly once',()=>{
   const s=eligible()
   move(s,'ferry:0','next','next','event:0')
   assert.equal(s.books.finance,5)

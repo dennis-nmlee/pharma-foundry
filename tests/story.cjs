@@ -9,7 +9,7 @@ const Storage = require('../storage.js')
 const {reference} = require('./finance.cjs')
 
 const modes = ['founder', 'rescue', 'cliff', 'daily']
-const policies = ['idle', 'unsigned', 'trust', 'ferry', 'control', 'bridge', 'first', 'second']
+const policies = ['idle', 'unsigned', 'trust', 'continuity', 'control', 'bridge', 'first', 'second']
 const money = n => Math.round(n * 10)
 const counts = {campaigns:0, won:0, lost:0, playing:0, closes:0, votes:0, charters:0, saves:0}
 const samples = new Map()
@@ -80,9 +80,9 @@ function expectedEnding(s) {
   const m=s.minutes
   if(m?.mandate==null)return 2
   const count=key=>m.votes.filter(([id,c])=>S.cases[id].options[c][2]===key).length
-  if(m.mandate===0)return count('trust')>=4 && s.quality>=92 ? 3:4
+  if(m.mandate===0)return count('trust')>=S.view(s).threshold && s.quality>=92 ? 3:4
   if(m.mandate===1)return Math.min(count('access'),count('supply'))>=4 ? 5:6
-  return count('control')>=4 && !s.bridge ? 7:8
+  return count('control')>=S.view(s).threshold && !s.bridge ? 7:8
 }
 
 function pick(v,s,policy) {
@@ -94,7 +94,7 @@ function pick(v,s,policy) {
   if(policy==='second')choice=1
   if(policy==='trust')choice=prefer(['trust'])
   if(policy==='control'||policy==='bridge')choice=prefer(['control'])
-  if(policy==='ferry')choice=prefer(v.counts.access<=v.counts.supply?['access','supply']:['supply','access'])
+  if(policy==='continuity')choice=prefer(v.counts.access<=v.counts.supply?['access','supply']:['supply','access'])
   if(opts[choice][3]>s.cash){
     refuse(s,()=>F.vote(s,v.id,choice))
     observed.add('insufficient')
@@ -108,7 +108,7 @@ function vote(s,v,c) {
   const [en,zh,key,cost]=S.cases[v.id].options[c]
   const {cash,quality,capacity,rng}=s, {other,finance}=s.books
   const perk=v.counts[key]===1, grant=perk&&key==='control'?5:0
-  const before=v.n
+  const before=v.n, audit=S.audit(s,v,cost)
   assert.ok(F.vote(s,v.id,c))
   votesCast.add(v.id+'/'+c)
   counts.votes++
@@ -117,8 +117,8 @@ function vote(s,v,c) {
   assert.equal(after.counts[key],v.counts[key]+1)
   assert.deepEqual(after.votes.at(-1),[v.id,c,s.quarter])
   assert.ok(s.log[0][1].includes(en) && s.log[0][2].includes(zh))
-  assert.equal(money(s.cash),money(cash)+10*(grant-cost))
-  assert.equal(money(s.books.other),money(other)+10*cost)
+  assert.equal(money(s.cash),money(cash)+Math.round(10*(grant-cost-audit)))
+  assert.equal(money(s.books.other),money(other)+Math.round(10*(cost+audit)))
   assert.equal(money(s.books.finance),money(finance)+10*grant)
   assert.equal(s.rng,rng,'Board voting changed the market or clinical draw')
   assert.equal(s.quality,Math.min(100,quality+(perk&&key==='trust'?3:0)))
@@ -157,7 +157,7 @@ function play(mode,seed,policy) {
         continue
       }
       if(v.ballot && policy!=='unsigned'){
-        const charter={idle:0,trust:0,ferry:1,control:2,bridge:2,first:1,second:0}[policy]
+        const charter={idle:0,trust:0,continuity:1,control:2,bridge:2,first:1,second:0}[policy]
         assert.ok(s.launches>0 && v.n===12 && s.status==='playing' && signedAt===null)
         assert.ok(F.sign(s,charter))
         assert.equal(s.minutes.mandate,charter)
@@ -169,7 +169,7 @@ function play(mode,seed,policy) {
         continue
       }
       let id=policy==='idle'?'next':F.view(s).next
-      if(['control','ferry','trust'].includes(policy)&&s.event)id='event:0'
+      if(['control','continuity','trust'].includes(policy)&&s.event)id='event:0'
       if(policy==='control'&&id==='bridge')id='next'
       if(policy==='bridge'&&!s.bridge&&s.cash<=30)id='bridge'
       moves.push(id)
@@ -230,11 +230,13 @@ function checkTransitions() {
   assert.ok(F.vote(other,0,1))
   assert.notEqual(S.view(s).id,S.view(other).id,'The vote should affect a later case')
   assert.equal(s.rng,other.rng)
-  assert.equal(S.view(s).due,3)
+  assert.match(S.view(s).gate[0],/candidate/)
   refuse(s,()=>F.vote(s,S.view(s).id,0))
   assert.ok(F.act(s,'next'))
   assert.equal(S.view(s).ready,false)
   assert.ok(F.act(s,'next'))
+  assert.equal(S.view(s).ready,false)
+  assert.ok(F.act(s,'discover:0'))
   assert.equal(S.view(s).ready,true)
   // Two Access votes add one thousand orders only to Broad coverage.
   const cliff=F.newGame('cliff',141000003)

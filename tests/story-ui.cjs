@@ -37,7 +37,7 @@ function fixtures() {
   // closing the era. Different seeds and an early vote mask cover all files.
   for (let seed=1;seed<=12;seed++) {
     const base=F.newGame('founder',seed)
-    for (let j=0; j<320&&base.status==='playing'&&base.launches<3; j++) advance(base,F.view(base).next)
+    for (let j=0; j<320&&base.status==='playing'&&(base.launches<3||Math.max(...base.projects.map(p=>p.age))<15); j++) advance(base,F.view(base).next)
     if (base.launches<3||base.status!=='playing'||base.cash<40) continue
     for (let mask=0;mask<64;mask++) {
       const s=clone(base)
@@ -119,7 +119,7 @@ async function check(browser,fixtures,touch) {
         await load(before)
         await click('.case-tab')
         assert.equal(await page.locator('dialog [data-vote]').count(),2)
-        await inspect(label,card.title[i],card.scene[i],S.beats[before.minutes?.votes.length||0][i],
+        await inspect(label,card.title[i],card.scene[i],S.scene(before,before.minutes?.votes.length||0)[i],
           ...card.options.map(o=>o[i]))
         const sel='dialog [data-vote="'+id+'-'+c+'"]'
         assert.equal(await page.locator(sel).getAttribute('data-fee'),String(card.options[c][3]))
@@ -186,7 +186,7 @@ async function check(browser,fixtures,touch) {
       assert.equal(await page.locator('dialog [data-vote],dialog [data-charter]').count(),0)
     }
     // Once the player engages with the story, a winning move must offer a
-    // way back to the unfinished file before accepting the sealed archive.
+    // way back to the unfinished file before closing with no follow-up commitment.
     const unsig=clone(fixtures.end.get(2).before)
     const id=S.view(unsig).id, free=S.cases[id].options.findIndex(o=>o[3]===0)
     assert.ok(F.vote(unsig,id,free))

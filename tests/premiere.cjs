@@ -40,7 +40,7 @@ async function profile(browser, touch) {
     const expected=(await saved()).game
     assert.equal(expected.quarter,1)
     assert.equal(expected.minutes,undefined)
-    const labels=[['The 17th Stop','第十七站'],['The last boat','末班船'],['The yellow slip','黄色回执']]
+    const labels=[['The Missing Week','消失的一周'],['The call','那通电话'],['The blank row','空白的那一行']]
     const frame=async (n,i=l)=>{
       assert.equal(await el('#film-title').innerText(),labels[n][i])
       assert.equal(await el('[aria-current=step]').getAttribute('data-scene'),String(n))
@@ -95,11 +95,15 @@ async function profile(browser, touch) {
     await hit('.turn [data-act=next]')
     assert.ok(F.act(expected,'next'))
     assert.equal(expected.quarter,3)
+    assert.equal(await el('dialog[open]').count(),0)
+    await hit('.lead.area0')
+    await hit('dialog [data-act="discover:0"]')
+    assert.ok(F.act(expected,'discover:0'))
     await board()
     await leave()
     const stable=await saved()
     assert.deepEqual(stable.game,expected)
-    console.log(lang,'opening, language, three scenes, first vote and automatic Q3 file passed')
+    console.log(lang,'opening, language, three scenes, first vote and automatic discovery vote passed')
 
     await hit('.turn .clock')
     await hit('dialog [data-open=outlook]')

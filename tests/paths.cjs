@@ -57,7 +57,7 @@ function traverse(s,path) {
    assert.ok(S.valid(t))
    close(t)
    assert.equal(t.status,'won',path+'/'+sign)
-   const branch=[v.counts.trust>=4?3:4,Math.min(v.counts.supply,v.counts.access)>=4?5:6,v.counts.control>=4?7:8][sign]
+   const branch=[v.counts.trust>=v.threshold?3:4,Math.min(v.counts.supply,v.counts.access)>=4?5:6,v.counts.control>=v.threshold?7:8][sign]
    assert.equal(S.ending(t),branch)
    const raw=JSON.stringify({game:t,prefs:{lang:'zh'}})
    const restored=Store.open({getItem:()=>raw})

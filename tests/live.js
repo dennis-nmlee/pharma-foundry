@@ -10,7 +10,7 @@
     'Licence terms','Forecast after review','Research focus reward','Repeated pointer events',
     'Expansion forecasts','Inherited expertise','Last completed quarter','Opening high score',
     'Daily date at midnight','Keyboard focus','First award headline','Off-patent price','Story decision and reload','All nine endings',
-    'Opening and next vote','Cash comparisons','Harbour ferry bids','Illustration archive'
+    'Opening and next vote','Cash comparisons','Hospital continuity fund','Illustration archive','Trial follow-up and disclosure','Eleven soundtrack files'
   ]
   const runLabel='Run '+labels.length+' checks'
   $('run').textContent=runLabel
@@ -47,7 +47,7 @@
       if(frame.contentWindow.innerWidth!==w||frame.contentWindow.innerHeight!==h)return reject(Error('Unexpected game viewport'))
       resolve()
     }
-    frame.src='../index.html?qa=1&v=1.3'
+    frame.src='../index.html?qa=1&v=1.4'
   })
   const summaries={}
   const tag=(name,body)=>{

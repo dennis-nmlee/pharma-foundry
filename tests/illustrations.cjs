@@ -84,7 +84,7 @@ finish(F.newGame('cliff',1),false)
 finish(F.newGame('founder',1),true)
 for(let seed=1;seed<=12 && seen.size<218;seed++){
   const base=F.newGame('founder',seed)
-  for(let j=0;j<320 && base.status==='playing' && base.launches<3;j++){
+  for(let j=0;j<320 && base.status==='playing' && (base.launches<3||Math.max(...base.projects.map(p=>p.age))<15);j++){
     assert.ok(F.act(base,F.view(base).next))
   }
   if(base.status!=='playing'||base.launches<3||base.cash<40)continue
@@ -145,7 +145,7 @@ for(const tag of seen){
   const {width,height,crops}=sheet(name)
   const html=exhibit.frame(group,+id)
   assert.ok(html.includes('data-art="'+tag+'"'),tag)
-  assert.ok(html.includes('"assets/'+name+'.webp"'),tag)
+  assert.ok(html.includes('"assets/'+name+'.webp?v=1.4"'),tag)
   const rect=html.match(/viewBox="([^"]+)"/)
   assert.equal(!!rect,group!=='wide',tag)
   const [x,y,w,h]=rect?rect[1].split(' ').map(Number):[0,0,width,height]
