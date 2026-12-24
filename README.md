@@ -8,6 +8,16 @@ Your first product will lose its patent. Can you get a second one ready before t
 
 ![Pharma Foundry campus and three opening research cards / 园区与初始候选项目](docs/campus.jpg)
 
+## Release 1.1 · 版本更新
+
+**Tap the date** to preview closing cash. If a close would end the company, you can back out or review available funding first. After a loss, **Try again** repeats the same opening, including the original Daily challenge.
+
+**点击日期**预览结算后现金。若结算将导致破产，可先返回或查看可用的融资和奖励。失败后点**重新挑战**即可重玩原场景，包括当天所选的每日挑战。
+
+Keep one active tab. If saving fails, keep that tab open and select **Retry saving** in Settings. If another tab has updated your company, **Load latest save** discards the older tab’s unsaved changes. Damaged saves stay untouched until you confirm a full reset.
+
+请只在一个页面中操作。若保存失败，保留页面并在设置中点**重试保存**。若其他页面已更新进度，**载入最新进度**将放弃本页未保存的操作。存档损坏时，只有确认重置才会覆盖原存档。
+
 ## First turn · 第一回合
 
 Pick one of the three research cards. Pay for discovery and choose a standard or extended study. Press **Next quarter**. Another team can work in parallel, but cash spent today will be unavailable for Phase III. The objective opens the relevant decision and the bell records what happened. On mobile, swipe the project cards or tap **View all**.
@@ -47,15 +57,19 @@ python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
 ```sh
-node tests/engine.cjs 100
+node tests/engine.cjs 150
+node tests/finance.cjs 150
+node tests/decisions.cjs
+node tests/storage.cjs
 npm install --no-save --package-lock=false playwright@1.62.1
 npx playwright install chromium
 node tests/browser.cjs
+node tests/release.cjs
 ```
 
-Set `CHROMIUM_PATH` to select a specific executable. The simulation is in `engine.js`, UI and storage in `game.js`, SVG art in `art.js`, responsive layout in `style.css`. GitHub Pages can serve the root of `main` directly. Use a relative URL for every asset.
+Set `CHROMIUM_PATH` to select a specific executable. The simulation is in `engine.js`, UI in `game.js`, save checks in `storage.js`, SVG art in `art.js`, responsive layout in `style.css`. GitHub Pages can serve the root of `main` directly. Use a relative URL for every asset.
 
-如需指定浏览器路径，可设置 `CHROMIUM_PATH`。模拟引擎、界面与存储、矢量图形、响应式布局分别位于上述四个文件。GitHub Pages 可直接发布 `main` 根目录。所有资源均使用相对路径。
+如需指定浏览器路径，可设置 `CHROMIUM_PATH`。模拟引擎、界面、存档检查、矢量图形、响应式布局分别位于上述五个文件。GitHub Pages 可直接发布 `main` 根目录。所有资源均使用相对路径。
 
 ## Scope and credits · 说明与署名
 

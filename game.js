@@ -2,33 +2,28 @@
 ;(() => {
 const $ = id=>document.getElementById(id)
 const app=$('app'), drawer=$('drawer'), notice=$('notice')
-const key='pf.v1', names=['founder','rescue','cliff','daily']
+const names=['founder','rescue','cliff','daily']
 const randomSeed=()=>Math.floor(Math.random()*4294967294)+1
-let canSave=true, resumed=false, wrongSave=false
-let prefs={lang:navigator.language.startsWith('zh')?'zh':'en', sound:false, motion:!matchMedia('(prefers-reduced-motion: reduce)').matches, legacy:0, best:0}
-let game=F.newGame('founder',randomSeed()), v, panel='', pending, toastTimer, audio, lastFocus
-try {
- const raw=localStorage.getItem(key)
- if(raw){
-   const data=JSON.parse(raw), test=F.view(data.game,'en')
-   if(!names.includes(test.mode)||!Number.isFinite(test.cash)||!Array.isArray(test.projects)) throw Error('save')
-   const s=data.game, allowed=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b
-   const candidate=p=>/^PF-[0-9]+$/.test(p.id)&&typeof p.name==='string'&&allowed(p.area,0,2)&&allowed(p.rarity,0,2)&&allowed(p.stage,0,7)&&(!p.job||[p.job.time,p.job.left].every(Number.isFinite))
-   if(!['playing','won','lost'].includes(test.status)||!allowed(test.quarter,1,1e8)||
-     ![test.reach,test.score,test.capacity,test.quality,test.free,test.teams,test.net,test.rd,test.revenue,test.legacy].every(Number.isFinite)||
-     !Array.isArray(s.history)||s.leads.length!==3||s.tech.length!==14||
-     ![...s.projects,...s.leads,...(s.deal?[s.deal.p]:[])].every(candidate))throw Error('save')
-   for(const k of Object.keys(prefs)){
-     const val=data.prefs?.[k]
-     if(k==='lang'?['zh','en'].includes(val):typeof prefs[k]==='boolean'?typeof val==='boolean':allowed(val,0,k==='legacy'?5:1e9))prefs[k]=val
-   }
-   game=data.game
-   resumed=game.quarter>1||game.projects.length>0
- }
-} catch(e) { wrongSave=true }
-function save(){
- try { if(!wrongSave) localStorage.setItem(key,JSON.stringify({game,prefs})); canSave=!wrongSave }
- catch(e){canSave=false}
+const store=PFStorage.open()
+let prefs={lang:navigator.language.startsWith('zh')?'zh':'en',sound:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,legacy:0,best:0}
+let game=store.data?.game||F.newGame('founder',randomSeed()), v, panel='', pending, toastTimer, audio, lastFocus
+if(store.data){
+ Object.assign(prefs,store.data.prefs)
+ F.restoreExpertise(game)
+}
+function updateRecord(){
+ prefs.best=Math.max(prefs.best,F.view(game,prefs.lang).score)
+}
+function commit(options){
+ updateRecord()
+ store.save(game,prefs,options)
+ render()
+}
+function canChange(){
+ if(store.isCurrent())return true
+ render()
+ show('settings')
+ return false
 }
 const t=(en,zh)=>prefs.lang==='zh'?zh:en
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -43,6 +38,25 @@ const title=k=>({
 const btn=(kind,target,html,cls='',label='',extra='')=>`<button type="button" data-${kind}="${esc(target)}" class="${cls}" ${label?`aria-label="${esc(label)}" title="${esc(label)}"`:''} ${extra}>${html}</button>`
 const open=(...a)=>btn('open',...a), ui=(...a)=>btn('ui',...a)
 const named=(k,n=21)=>open(k,icon(k,n),'square',title(k))
+function storageMessage(){
+ switch(store.status){
+  case 'damaged':return t('Damaged save preserved. This session cannot be saved until you reset.','损坏的存档已保留。重置前，当前进度无法保存。')
+  case 'conflict':return t('The save changed elsewhere. Reload the latest game to continue.','其他页面已更改存档。请载入最新进度后继续。')
+  case 'unavailable':return t('Storage unavailable. Progress is in memory only.','本地存储不可用。进度仅保留在当前页面。')
+  case 'unsaved':return t('Unsaved progress. Retry before leaving.','进度尚未保存，离开前请重试。')
+  default:return ''
+ }
+}
+function recovery(){
+ if(store.status==='conflict')return ui('reload',t('Load latest save','载入最新进度')+icon('right'),'row')
+ if(['unavailable','unsaved'].includes(store.status))return ui('retrySave',t('Retry saving','重试保存')+icon('right'),'row')
+ return ''
+}
+function cashPreview(){
+ if(v.status!=='playing')return ''
+ const after=F.projectClose(game)
+ return '<div class="forecast'+(after<0?' risk':'')+'">'+line(t('Cash after this quarter','本季结算后现金'),money(after))+'</div>'
+}
 const fresh=()=>!v.projects.length && v.quarter===1
 const advance=()=>btn('act',v.advance.id,`${t('Next quarter','下一季')}${icon('play',23)}`,'next',v.advance.disabled||'',v.advance.disabled?'disabled':'')
 const line=(a,b)=>`<span>${esc(a)}</span><strong>${esc(b)}</strong>`
@@ -65,9 +79,10 @@ function pin(k,img,name,sub){
  return open(k,`<b>${icon(img,20)}</b><span>${name}<small>${sub}</small></span><em></em>`,'pin '+k)
 }
 function brief(){
- if(v.status!=='playing'||!v.log.length)return ''
- const latest=v.log[0].replace(/^Q[0-9]+ · /,'')
+ if(v.status!=='playing')return ''
  const offer=v.sections.events.find(c=>c.actions.length)
+ if(!offer&&!v.log.length)return ''
+ const latest=v.log[0]?.replace(/^Q[0-9]+ · /,'')
  const headline=offer?offer.title+' · '+offer.subtitle:latest
  return open('events',icon(offer?'spark':'report',17)+'<span>'+esc(headline)+'</span>'+icon('right',15),'bulletin'+(offer?' offer':''))
 }
@@ -83,7 +98,6 @@ function map(){
  ${pin('pipeline','lab',t('Headquarters','总部'),t(p.length+' in development','研发中 '+p.length))}
  ${pin('operations','operations',t('Production','生产中心'),t(v.capacity+'k capacity','产能 '+v.capacity+' 千'))}
  ${brief()}
- ${!canSave?open('settings',t('Local save unavailable','本地保存不可用'),'warning'):''}
  </section>`
 }
 function rarity(n){
@@ -114,7 +128,7 @@ function dock(){
  <div class="rack">${signal}<div class="rack-head"><h2>${icon(first?'discovery':'pipeline',23)}${heads}${n?'<b>'+n+'</b>':''}</h2>
  ${first?open('discovery',t('Compare','对比')+icon('right',15),'more'):open('discovery',icon('plus',17)+t('Discover','发现'),'more')+open('pipeline',t('View all','查看全部')+icon('right',15),'more')}</div>
  <div class="cards ${!first?'active':''}">${show}${!first&&n<3?open('discovery',icon('plus',20)+t('New project','新建项目'),'empty'):''}</div></div>
- <div class="turn"><div class="clock">${icon('date',22)}${date(v.quarter)}</div>
+ <div class="turn">${playing?open('report',icon('date',20)+date(v.quarter)+icon('right',14),'clock',title('report')+' · '+date(v.quarter)):'<div class="clock">'+date(Math.max(1,v.quarter-1))+'</div>'}
  ${open('board',line(t('Last quarter','上季净额'),signed(v.net)),'income '+(v.net<0?'minus':''))}
  ${playing?advance():open('summary',title('summary')+icon('arrow'),'next')}
  </div></section>`
@@ -123,7 +137,8 @@ function render(){
  v=F.view(game,prefs.lang)
  document.documentElement.lang=t('en','zh-CN')
  document.body.classList.toggle('still',!prefs.motion)
- app.innerHTML=gradients+header()+'<main>'+nav()+'<div class="world">'+map()+dock()+'</div></main>'
+ const alert=storageMessage()
+ app.innerHTML=gradients+header()+(alert?'<div role="alert">'+open('settings',esc(alert)+icon('right',16),'warning')+'</div>':'')+'<main>'+nav()+'<div class="world">'+map()+dock()+'</div></main>'
 }
 
 function stats(s){
@@ -167,32 +182,34 @@ function financial(){
  const max=Math.max(1,...hist.flatMap(h=>[h.revenue,h.rd]))
  return `<article class="finance"><div class="totals">${[[t('Cash','现金'),money(v.cash)],[t('Sales','销售'),money(v.revenue)],[t('R&D','研发'),money(v.rd)],[t('Runway','可维持'),v.runway===null?'∞':v.runway+'Q']].map(([k,x])=>'<div>'+line(k,x)+'</div>').join('')}</div>
  ${hist.length?`<div class="bars">${hist.map((h,i)=>`<span title="${date(v.quarter-hist.length+i)} · ${t('Sales','销售')} ${money(h.revenue)} / ${t('R&D','研发')} ${money(h.rd)}"><i style="height:${100*h.revenue/max}%"></i><i style="height:${100*h.rd/max}%"></i></span>`).join('')}</div><small class="legend">${t('Sales','销售')} <b>${t('Research','研发')}</b> · ${date(v.quarter-hist.length)} — ${date(v.quarter-1)}</small>`:''}
+ ${cashPreview()}
  <p>${t('Runway uses operating costs and sales, before new investments. Sales and R&D show the last closed quarter.','可维持季度数按运营成本及销售额估算，未计新投资。销售和研发取自上个结算季度。')}</p>
  </article>`
 }
 function modes(){
+ const day=dailyDate()
  return intro(t('Each new game replaces your local campaign. Your best score and legacy carry over.','新游戏会替换本机当前进度，保留最高分和传承。'))+names.map((mode,i)=>btn('start',mode,
- `<i>${icon(['discovery','board','time','date'][i],24)}</i><span><strong>${scene(mode)}${i===3?' · '+dailyDate():''}</strong><small>${[
+ `<i>${icon(['discovery','board','time','date'][i],24)}</i><span><strong>${scene(mode)}${i===3?' · '+day+' UTC':''}</strong><small>${[
  t('Start with two teams and build your first pipeline.','从两个团队出发，打造第一条研发管线。'),
  t('Rescue a Phase III project with only $42M in base capital.','基础资金仅 $42M，挽救 III 期项目。'),
- t('Your only product loses exclusivity in six quarters.','唯一的在售产品将在六季后失去专利保护。'),
- t('A shared UTC seed, a market bonus and no legacy advantage.','全球统一 UTC 日期种子，市场红利，无传承加成。')][i]}</small></span>${icon('right')}`,'row scenario')).join('')
+ t('Six protected quarters left. Parallel studies can drain your cash before a successor launches.','只剩六季专利保护。同时开展多项研究，可能在新品上市前耗尽现金。'),
+ t('A shared UTC seed, a market bonus and no legacy advantage.','全球统一 UTC 日期种子，市场红利，无传承加成。')][i]}</small></span>${icon('right')}`,'row scenario','',i===3?'data-date="'+day+'"':'')).join('')
 }
 function dailyDate(){return new Date().toISOString().slice(0,10)}
 function settings(){
- return ui('lang',t('Language','语言')+'<b>'+t('中文','English')+'</b>','row')+
+ return recovery()+ui('lang',t('Language','语言')+'<b>'+t('中文','English')+'</b>','row')+
  ['sound','motion'].map(k=>ui(k,(k==='sound'?t('Sound effects','音效'):t('Animation','动画'))+'<b>'+ (prefs[k]?t('On','开'):t('Off','关'))+'</b>','row','',`aria-pressed="${prefs[k]}"`)).join('')+
  open('help',title('help')+icon('right'),'row')+open('modes',title('modes')+icon('right'),'row')+
  ui('reset',t('Reset all progress','重置全部进度')+icon('right'),'row danger')+
- intro(canSave?t('Saved automatically on this device after every move. Keep one game tab open.','每步操作后自动保存在本机，请仅打开一个游戏标签页。'):t('Saving is unavailable. Check browser storage. If a save is damaged, reset to start again.','存档不可用。请检查浏览器存储。若存档损坏，请重置。'))+disclaimer()
+ (store.status==='ok'?intro(t('Saved automatically on this device after every move. Keep one game tab open.','每步操作后自动保存在本机，请仅打开一个游戏标签页。')):'')+disclaimer()
 }
 function disclaimer(){return '<p class="fine">'+t('Fictional game. Timelines, probabilities and finances are simplified for play. No industry benchmarks, treatment advice or investment guidance.','纯属虚构。时间、概率和财务数据均为简化游戏设定，不代表行业基准，也不构成医疗或投资建议。')+'</p>'}
 function help(){
  const items=[
- [t('Your first three moves','前三步'),t('Choose a compound. Fund a study. Press Next quarter to resolve work across the campus. Time stops between turns.','选择候选化合物，资助研究，再点“下一季”结算整个园区的工作。回合之间时间暂停。')],
+ [t('Your first three moves','前三步'),t('Choose a compound. Fund a study. Select the date to preview closing cash. Press Next quarter to resolve work across the campus. Time stops between turns.','选择候选化合物，资助研究，点日期预览期末现金，再点“下一季”结算整个园区的工作。回合之间时间暂停。')],
  [t('Evidence and safety','证据与安全'),t('Each study uses one team. Extended studies cost more time and cash but build stronger evidence. After a setback, try again or stop and shift resources. Four successful stages and independent review are mandatory.','每项研究占用一个团队。扩展研究耗时更长、成本更高，但能积累更多证据。遇挫可以重试或终止项目。必须通过四个研究阶段和独立审评。')],
  [t('Cash runway','现金与运营'),t('Costs are paid when you commit. Overhead is charged each quarter. $1M means one million in fictional funds. The board offers two one-time funding options. Negative cash at quarter close ends the game.','投入时立即扣款，每季结算固定成本。$1M 代表一百万虚拟资金。董事会提供两项一次性融资。季末现金为负即告失败。')],
- [t('Launch and access','上市与准入'),t('Choose coverage, train the launch team, set up distribution and build inventory. Wider access increases demand. Increase capacity before shortages damage your supply record. Reach counts coverage each quarter, including repeat coverage.','选择准入方案、培训团队、铺设渠道并准备库存。扩大覆盖会增加需求。短缺会降低累计供货率，应提前扩产。覆盖人次按季累计，包含重复覆盖。')],
+ [t('Launch and access','上市与准入'),t('Choose coverage, train the launch team, set up distribution and build inventory. Demand normally ramps from 60% to 80% to 100% in the first three quarters. Wider access increases demand. Increase capacity before shortages damage your supply record. Reach counts coverage each quarter, including repeat coverage.','选择准入方案、培训团队、铺设渠道并准备库存。上市前三季的需求通常依次达到 60%、80%、100%。扩大覆盖会增加需求。短缺会降低累计供货率，应提前扩产。覆盖人次按季累计，包含重复覆盖。')],
  [t('Replace the first product','接续创新'),t('Exclusivity lasts 16 quarters from launch. Fund a successor early, or bring in a Phase II asset through Deals. New formulations and indications require fresh review.','上市后享有 16 季独占期。尽早研发新品，或通过交易引入 II 期资产。新剂型和新适应症需另行审评。')],
  [t('Complete an era','完成时代目标'),t('Grow to three products in two fields, survive expiry, and meet the quality, access, supply and finance goals in the boardroom. Each completed era adds $5M starting capital up to $25M.','在两个领域推出三款产品，经历专利到期，并满足董事会的质量、可及性、供货和财务要求。每完成一个时代，初始资金增加 $5M，最多 $25M。')]]
  return items.map(([k,d],i)=>`<details ${i===0?'open':''}><summary>${k}</summary><p>${d}</p></details>`).join('')+open('board',t('See era objectives','查看时代目标')+icon('right'),'row')+disclaimer()
@@ -208,12 +225,16 @@ function body(k){
  case 'operations':return stats({[t('Inventory','库存')]:v.inventory+'k',[t('Supply reliability','累计供货率')]:v.supply+'%',[t('Quality','质量')]:v.quality+' / 100'})+grid(k)
  case 'events':return grid(k)+(v.log.length?'<h3>'+t('Company journal','企业日志')+'</h3><ol class="log">'+v.log.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ol>':intro(t('Research results, time-limited offers and market changes will appear here.','这里会显示研究结果、限时机会和市场变化。')))
  case 'collection':return stats({[t('Best score','最高分')]:prefs.best,[t('Era progress','时代进度')]:v.progress+'%',[t('Legacy','传承')]:prefs.legacy+'/5'})+grid(k)+card(v.sections.board.find(c=>c.id==='goals'),k)
- case 'report':return intro(v.advance.desc)+stats({[t('Free teams','空闲团队')]:v.free+'/'+v.teams,[t('In progress','进行中')]:v.projects.filter(p=>p.remaining).length,[t('Completing this quarter','本季完成')]:v.projects.filter(p=>p.remaining===1).length})+(game.event?open('events',t('Review a limited-time offer','查看限时奖励')+icon('right'),'row'):'')+advance()
+ case 'report':return intro(v.advance.desc)+cashPreview()+stats({[t('Free teams','空闲团队')]:v.free+'/'+v.teams,[t('In progress','进行中')]:v.projects.filter(p=>p.remaining).length,[t('Completing this quarter','本季完成')]:v.projects.filter(p=>p.remaining===1).length})+(game.event?open('events',t('Review offer','查看限时奖励')+' · '+esc(v.sections.events.find(c=>c.id==='event').subtitle)+icon('right'),'row'):'')+advance()
  case 'settings':return settings()
  case 'help':return help()
  case 'modes':return modes()
- case 'summary':return `<div class="end"><i>${icon(v.status==='won'?'collection':'time',38)}</i><h2>${v.status==='won'?t('An enduring enterprise','基业长青'):t('Out of cash','资金耗尽')}</h2><p>${esc(v.ending)}</p>${stats({[t('Score','得分')]:v.score,[t('Reach','覆盖')]:fmt(v.reach),[t('Time','时间')]:date(v.quarter)})}${btn('start','founder',t(v.status==='won'?'Begin next era':'Try again',v.status==='won'?'开启新时代':'重新挑战')+icon('arrow'),'next')}${open('modes',t('Choose a scenario','选择场景')+icon('right'),'row')}</div>`
- case 'confirm':return intro(pending.message)+ui('confirm',pending.label+icon('right'),'next')+ui('back',t('Cancel','取消'),'row')
+ case 'summary':return `<div class="end"><i>${icon(v.status==='won'?'collection':'time',38)}</i><h2>${v.status==='won'?t('An enduring enterprise','基业长青'):t('Out of cash','资金耗尽')}</h2><p>${esc(v.ending)}</p>${stats({[t('Score','得分')]:v.score,[t('Reach','覆盖')]:fmt(v.reach),[t('Last quarter','最后结算季度')]:date(Math.max(1,v.quarter-1)),[t('Quarters completed','已完成季度')]:v.quarter-1})}${btn('start',v.status==='won'?'founder':v.mode,t(v.status==='won'?'Begin next era':'Try again',v.status==='won'?'开启新时代':'重新挑战')+icon('arrow'),'next','',v.status==='lost'?'data-retry="true"':'')}${open('modes',t('Choose a scenario','选择场景')+icon('right'),'row')}</div>`
+ case 'confirm':return intro(pending.message)+(pending.loss?
+   (pending.loss.offers?open('events',t('Review $5M offer in News','前往动态查看 $5M 奖励')+icon('right'),'next'):'')+
+   (pending.loss.funding?open('board',t('Review funding in Boardroom','前往董事会查看融资')+icon('right'),pending.loss.offers?'row':'next'):'')+
+   ui('back',t('Cancel','取消'),pending.loss.offers||pending.loss.funding?'row':'next')+ui('confirm',pending.label,'row danger'):
+   ui('confirm',pending.label+icon('right'),'next')+ui('back',t('Cancel','取消'),'row'))
  default:return grid(k)
  }
 }
@@ -237,7 +258,7 @@ function show(k,keep=false){
  const label=p?p.id+' · '+p.name:k.startsWith('lead:')?title('discovery'):title(k)
  drawer.className=['board','pipeline','discovery','deals','operations','collection','tech'].includes(k)?'wide '+k:'compact'
  drawer.innerHTML=`<div class="sheet"><div class="sheet-head">${icon(p?'pipeline':k.startsWith('lead:')?'discovery':k,23)}<h2 id="dialog-title">${esc(label)}</h2><strong>${money(v.cash)}</strong>${ui('close',icon('close'),'square',t('Close','关闭'))}</div>
- <div class="sheet-body">${body(k)}</div></div>`
+ <div class="sheet-body">${storageMessage()?'<div class="save-alert" role="alert">'+esc(storageMessage())+'</div>':''}${body(k)}</div></div>`
  if(!drawer.open)drawer.showModal()
  drawer.scrollTop=pos
  drawer.querySelector('[data-ui="close"]').focus({preventScroll:true})
@@ -245,7 +266,8 @@ function show(k,keep=false){
 function close(){
  panel=''
  drawer.close()
- if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true})
+ const opener=lastFocus?.isConnected?lastFocus:lastFocus?.dataset?.open?app.querySelector('[data-open="'+lastFocus.dataset.open+'"]'):null
+ opener?.focus({preventScroll:true})
  lastFocus=null
 }
 function say(message,celebrate=false){
@@ -277,17 +299,25 @@ function confetti(){
   layer.append(el);setTimeout(()=>el.remove(),1300)
  }
 }
-function confirmMove(message,label,fn){
- const from=panel
- pending={message,label,fn,from}
+function confirmMove(message,label,fn,loss=false){
+ pending={message,label,fn,from:panel,loss}
  show('confirm')
 }
-function start(mode,reset=false){
+function start(mode,reset=false,seed=randomSeed()){
+ if(!canChange())return
  if(reset)prefs={...prefs,legacy:0,best:0}
- wrongSave=false
- game=F.newGame(mode,mode==='daily'?Number(dailyDate().replaceAll('-','')):randomSeed(),prefs.legacy)
- close();save();render();ping()
+ game=F.newGame(mode,seed,prefs.legacy)
+ close();commit({reset});ping()
  say(v.log[0]||v.goal)
+}
+function requestStart(d){
+ // Bind the date shown in the menu even when confirmation crosses midnight UTC.
+ const retry=d.retry==='true'
+ const seed=retry?game.seed:d.date?Number(d.date.replaceAll('-','')):randomSeed()
+ const label=scene(d.start)+(d.start==='daily'?' · '+String(seed).replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3')+' UTC':'')
+ const message=retry?t('Retry '+label+' with the same starting conditions?','使用相同初始条件重新挑战'+label+'？'):
+   t('Replace the current game with '+label+'?','替换当前进度并开始'+label+'？')
+ return confirmMove(message,t('Start game','开始游戏'),()=>start(d.start,false,seed))
 }
 function findAction(id){
  return [v.advance,...v.projects.flatMap(p=>p.actions),...Object.values(v.sections).flat().flatMap(c=>c.actions||[])].find(a=>a.id===id)
@@ -296,14 +326,23 @@ function act(id,confirmed=false){
  const a=findAction(id)
  if(!a||a.disabled)return
  const turn=id===v.advance.id, from=panel, before=v
- if(!confirmed&&(a.danger||(turn&&v.cash<4&&!v.projects.some(p=>p.stage>=6))))return confirmMove(
-   a.danger?a.desc:t('You are low on cash. Check funding in the Boardroom before closing this quarter.','现金即将耗尽，请在结算本季前查看董事会融资。'),a.label,()=>act(id,true))
+ if(!canChange())return
+ if(!confirmed&&a.danger)return confirmMove(a.desc,a.label,()=>act(id,true))
+ if(!confirmed&&turn){
+  const balance=F.projectClose(game)
+  if(balance<0){
+   const funding=['grant','bridge'].map(findAction).some(a=>a&&!a.disabled)
+   const offers=game.event&&game.event.until>v.quarter
+   const msg=t('Closing cash will be '+money(balance)+'. This will end your company.','预计结算现金为 '+money(balance)+'，公司将因资金耗尽而结束经营。')+
+    (funding?t(' Board funding is still available.','董事会仍可提供融资。'):'')+
+    (offers?t(' News has a $5M offer.','动态中有一项 $5M 奖励。'):'')
+   return confirmMove(msg,t('End quarter and accept loss','确认结算并结束经营'),()=>act(id,true),{funding,offers})
+  }
+ }
  if(!F.act(game,id))return
  close()
- render()
- prefs.best=Math.max(prefs.best,v.score)
- if(before.status!=='won'&&v.status==='won')prefs.legacy=Math.min(5,Math.max(prefs.legacy,v.legacy)+1)
- save()
+ if(before.status!=='won'&&game.status==='won')prefs.legacy=Math.min(5,Math.max(prefs.legacy,game.legacy)+1)
+ commit()
  let p=v.projects.find(p=>!before.projects.some(old=>old.id===p.id))
  const win=v.status==='won'||p||v.projects.some(p=>p.stage>0&&p.stage<7&&p.stage!==before.projects.find(o=>o.id===p.id)?.stage)
  if(win)confetti()
@@ -324,6 +363,19 @@ function act(id,confirmed=false){
  if(!turn&&!id.startsWith('launch:')&&v.log[0]&&!game.event)msg=money(v.cash)+t(' remaining · ',' 余额 · ')+v.free+t(' teams free',' 个团队空闲')
  say(msg,win)
 }
+// A repeated pointer activation must not spend twice or advance two quarters.
+let lastPress
+function repeated(e,id){
+ const now=e.timeStamp
+ // Touch click counts can keep rising across deliberate taps on Chromium.
+ const twice=lastPress?.id===id&&(
+  e.pointerType==='touch'?now-lastPress.time<210:e.detail===2)
+ lastPress={id,time:now}
+ return twice
+}
+document.addEventListener('keydown',e=>{
+ if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest('button'))e.preventDefault()
+})
 document.addEventListener('click',e=>{
  if(e.target===drawer){
   const r=drawer.getBoundingClientRect()
@@ -333,9 +385,20 @@ document.addEventListener('click',e=>{
  if(!b||b.disabled)return
  say('')
  const d=b.dataset,k=d.ui
- if(d.open)return show(d.open)
- if(d.act)return act(d.act)
- if(d.start)return confirmMove(t('Replace the current game with ','替换当前进度并开始')+scene(d.start)+'?',t('Start game','开始游戏'),()=>start(d.start))
+ if(d.open){lastPress=null;return show(d.open)}
+ if(d.act){
+  if(!repeated(e,panel+'|'+d.act))act(d.act)
+  return
+ }
+ lastPress=null
+ if(d.start)return requestStart(d)
+ if(k==='retrySave'){
+  commit()
+  show('settings')
+  if(store.status==='ok')say(t('Progress saved.','进度已保存。'))
+  return
+ }
+ if(k==='reload')return confirmMove(t('Load the latest save? Unsaved moves in this tab will be lost.','载入最新存档？本页未保存的操作会丢失。'),t('Load latest save','载入最新进度'),()=>location.reload())
  if(k==='close')return close()
  if(k==='confirm')return pending.fn()
  if(k==='back')return show(pending.from)
@@ -343,12 +406,14 @@ document.addEventListener('click',e=>{
  if(k==='lang')prefs.lang=t('zh','en')
  if(k==='sound'||k==='motion')prefs[k]=!prefs[k]
  if(k==='sound')ping()
- save();render()
+ store.save(game,prefs,{prefsOnly:true});render()
  if(panel)show(panel,true)
  ;(panel?drawer:app).querySelector('[data-ui="'+k+'"]')?.focus({preventScroll:true})
 })
 drawer.addEventListener('cancel',e=>{e.preventDefault();close()})
-save();render()
+updateRecord()
+if(store.status==='ok')store.save(game,prefs)
+render()
 if(v.status!=='playing')show('summary')
-else if(resumed)say(t('Game restored · ','已恢复游戏 · ')+date(v.quarter))
+else if(store.data&&(game.quarter>1||game.projects.length))say(t('Game restored · ','已恢复游戏 · ')+date(v.quarter))
 })()

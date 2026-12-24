@@ -2,7 +2,11 @@
    All numbers, names and outcomes are invented for the game. */
 const F = (() => {
   'use strict';
-  const r = x => Math.round(x * 10) / 10 + 0;
+  // Saves and views use $M. Add already-posted money as integer tenths.
+  // Compute positive charges in thousandths, round half up, then apply the sign.
+  const tenths = value => Math.round(value * 10);
+  const posting = thousandths => Math.floor((thousandths + 50) / 100) / 10;
+  const r = x => tenths(x) / 10 + 0;
   const sum = (a, f) => r(a.reduce((n, p) => n + f(p), 0));
   const qleft = (s, end) => Math.max(0, end - s.quarter);
   const live = p => p.stage >= 6;
@@ -42,8 +46,9 @@ const F = (() => {
     return {revenue:0, finance:0, rd:0, overhead:0, production:0, royalty:0, other:0};
   }
   function book(s, key, delta) {
-    s.cash = r(s.cash + delta);
-    s.books[key] = r(s.books[key] + (['revenue','finance'].includes(key) ? delta : -delta));
+    const amount=tenths(delta);
+    s.cash=(tenths(s.cash)+amount)/10;
+    s.books[key]=(tenths(s.books[key])+(key==='revenue'||key==='finance'?amount:-amount))/10;
   }
   function lead(s, a, floor=0) {
     const u = Math.max(roll(s),s.tech[1] ? roll(s) : 0);
@@ -72,6 +77,7 @@ const F = (() => {
       if (mode==='cliff') {
         Object.assign(p,{stage:6,access:1,age:10,stock:2,train:true,route:true,evidence:82});
         s.launches=s.approvals=1;
+        s.exp[p.area]=1;
         s.cash=48+legacy*5;
         note(s,'Six quarters of protection left. Start a successor or license a head start.','只剩六季专利保护。自研下一代，或引进外部项目。');
       } else {
@@ -89,14 +95,22 @@ const F = (() => {
     offer(s);
     return s;
   }
+  // The original cliff start counted the inherited approval but omitted its
+  // Luma expertise. Each further approval or expanded indication earns one.
+  function restoreExpertise(s) {
+    if(s.mode!=='cliff')return;
+    const earned=s.approvals+s.projects.filter(p=>p.expand).length;
+    if(s.exp.reduce((total,x)=>total+x,0)+1===earned)s.exp[0]++;
+  }
   const free = s => s.teams - s.projects.filter(p=>p.job && p.job.kind!=='stock').length;
-  const overhead = s => r(1.6+(s.teams-2)*.8+(s.capacity-10)*.06+s.quality*.005);
+  const overhead = s => posting(1600+(s.teams-2)*800+(s.capacity-10)*60+s.quality*5);
   const supply = s => s.requested ? Math.floor(100*s.delivered/s.requested) : 100;
   function goals(s) {
     const products=s.projects.filter(live);
     return [products.length>=3,new Set(products.map(p=>p.area)).size>=2,s.expired>=1,
       s.quality>=90,supply(s)>=90,s.reach>=140000 && products.some(p=>p.access===0),
-      s.cash>=40 && s.history.length>=4 && sum(s.history.slice(-4),h=>h.net-h.finance)>0];
+      s.cash>=40 && s.history.length>=4 &&
+        s.history.slice(-4).reduce((total,h)=>total+tenths(h.net)-tenths(h.finance),0)>0];
   }
   function study(s,p,deep) {
     const i=p.stage, t=s.tech, related=Math.min(6,s.exp[p.area]*2);
@@ -145,36 +159,67 @@ const F = (() => {
     } else if (j.kind==='expand') {
       if (pick(s,100)<j.odds && s.quality>=80 && p.evidence>=76) {
         p.expand=true; s.exp[(p.area+1)%3]++;
-        note(s,id+' · New indication approved. Demand +4k.',id+' · 新适应症获批。需求 +4 千。');
+        note(s,id+' · New indication approved. Potential demand +4k.',id+' · 新适应症获批。潜在需求 +4 千。');
       } else note(s,id+' · New use remains unapproved. Original launch unaffected.',id+' · 新适应症未获批。原上市产品不受影响。');
     } else if (j.kind==='formula') {
       if(s.quality>=80 && p.evidence>=76) {
         p.formula=true;
-        note(s,id+' · New format approved. Demand +2k.',id+' · 新剂型获批。需求 +2 千。');
+        note(s,id+' · New format approved. Potential demand +2k.',id+' · 新剂型获批。潜在需求 +2 千。');
       }
     }
   }
-  const price = p => [1.5,1.8,2.1][p.access]*(p.stage===7?.52:1);
-  function need(s,p,offset=0) {
+  const priceThousandths = p => [15,18,21][p.access]*(p.stage===7?52:100);
+  const price = p => priceThousandths(p)/1000;
+  const unitPrice = n => '$'+n+'M';
+  function need(s,p,offset=0,fullRamp=s.tech[11]) {
     const m=s.market, trend=m && m.a===p.area && m.until>s.quarter+offset ? m.n : 0;
-    const age=p.age+offset, ramp=s.tech[11]?1:[.6,.8,1][Math.min(2,age)];
+    const age=p.age+offset, ramp=fullRamp?1:[.6,.8,1][Math.min(2,age)];
     const generic=age<16?1:age<20?.55:.3;
     return Math.max(1,Math.round((p.demand+(p.expand?4:0)+(p.formula?2:0)+trend)
       *[1,.78,.54][Math.max(0,p.access)]*ramp*generic));
   }
-  function advance(s) {
-    book(s,'overhead',-overhead(s));
+  // Only guaranteed changes enter the forecast. No trial or market draws.
+  function forecastDemand(s,p) {
+    const format=p.job?.kind==='formula' && p.job.left===1 && s.quality>=80 && p.evidence>=76;
+    const fullRamp=s.tech[11] || (s.upgrade?.i===11 && s.upgrade.left===1);
+    return need(s,format?{...p,formula:true}:p,1,fullRamp);
+  }
+
+  // Plan all shipments once, without touching the campaign. Research and
+  // upgrade outcomes are resolved after sales and cannot change closing cash.
+  function settlement(s) {
+    const result={cash:s.cash,books:{...s.books},orders:[]};
+    book(result,'overhead',-overhead(s));
     let capacity=s.capacity-s.projects.filter(p=>p.job?.kind==='stock').length*4;
+    const cost=s.tech[9]?5:6;
     const products=s.projects.filter(live).sort((a,b)=>Number(b.id===s.priority)-Number(a.id===s.priority));
     for(const p of products) {
-      const demand=need(s,p), target=demand;
-      const made=Math.min(Math.max(0,target-p.stock),capacity);
-      capacity-=made; p.stock+=made;
-      const shipped=Math.min(demand,p.stock), revenue=r(shipped*price(p));
-      p.stock-=shipped; p.sales=revenue; p.age++;
-      book(s,'production',-r(made*(s.tech[9]?.5:.6)));
-      book(s,'revenue',revenue);
-      book(s,'royalty',-r(revenue*(p.royalty+(s.bridge?.12:0))));
+      const demand=need(s,p), made=Math.min(Math.max(0,demand-p.stock),capacity);
+      capacity-=made;
+      const shipped=Math.min(demand,p.stock+made), revenue=posting(shipped*priceThousandths(p));
+      const share=Math.round(p.royalty*100)+(s.bridge?12:0);
+      book(result,'production',-made*cost/10);
+      book(result,'revenue',revenue);
+      book(result,'royalty',-posting(tenths(revenue)*share));
+      result.orders.push({p,demand,shipped,revenue,stock:p.stock+made-shipped});
+    }
+    // Spare capacity can build buffers only after all current orders.
+    if(s.tech[10])for(const order of result.orders) {
+      const target=Math.min(2,forecastDemand(s,order.p));
+      const made=Math.min(Math.max(0,target-order.stock),capacity);
+      order.stock+=made;
+      capacity-=made;
+      book(result,'production',-made*cost/10);
+    }
+    return result;
+  }
+  const projectClose = s => s.status==='playing'?settlement(s).cash:s.cash;
+  function advance(s) {
+    const result=settlement(s);
+    s.cash=result.cash;
+    s.books=result.books;
+    for(const {p,demand,shipped,revenue,stock} of result.orders) {
+      p.stock=stock; p.sales=revenue; p.age++;
       s.requested+=demand; s.delivered+=shipped; s.reach+=shipped*1000;
       if(shipped<demand) note(s,p.id+' · Supply gap '+(demand-shipped)+'k. Expand capacity.',p.id+' · 缺货 '+(demand-shipped)+' 千。请扩充产能。');
       if (p.age===13) note(s,p.id+' · Patent cliff in 3Q. Check the pipeline.',p.id+' · 距专利到期仅三季。请检查研发管线。');
@@ -182,13 +227,6 @@ const F = (() => {
         p.stage=7; s.expired++;
         note(s,p.id+' · Patent expired. Generic entry cuts price 48% and demand 45%.',p.id+' · 专利到期，仿制竞争使价格降 48%，需求降 45%。');
       }
-    }
-    // All current orders precede safety stock. Never displace a shipment to fill a buffer.
-    if (s.tech[10]) for (const p of products) {
-      const made=Math.min(Math.max(0,Math.min(2,need(s,{...p,age:p.age-1},1))-p.stock),capacity);
-      p.stock+=made;
-      capacity-=made;
-      book(s,'production',-r(made*(s.tech[9]?.5:.6)));
     }
     for (const p of s.projects) if(p.job && --p.job.left===0) finish(s,p);
     if(s.upgrade && --s.upgrade.left===0) {
@@ -198,7 +236,9 @@ const F = (() => {
       note(s,tech(tr('en'))[i][4]+' online.',tech(tr('zh'))[i][4]+'已启用。');
     }
     const b=s.books;
-    s.history.push({...b,net:r(b.revenue+b.finance-b.rd-b.other-b.overhead-b.production-b.royalty),cash:s.cash,reach:s.reach});
+    const net=(tenths(b.revenue)+tenths(b.finance)-tenths(b.rd)-tenths(b.other)-
+      tenths(b.overhead)-tenths(b.production)-tenths(b.royalty))/10;
+    s.history.push({...b,net,cash:s.cash,reach:s.reach});
     if(s.history.length>120)s.history.shift();
     s.books=ledger();
     s.quarter++;
@@ -211,7 +251,8 @@ const F = (() => {
     if(!s.market && s.quarter%8===5) {
       const n=pick(s,2)?3:-2,a=pick(s,3);
       s.market={a,n,until:s.quarter+6};
-      note(s,area(tr('en'),a)+(n>0?' · New access window.':' · A competitor entered.'),area(tr('zh'),a)+(n>0?' · 新准入窗口。':' · 竞品上市。'));
+      note(s,area(tr('en'),a)+(n>0?' · New access window. Potential demand +3k.':' · A competitor entered. Potential demand −2k.'),
+        area(tr('zh'),a)+(n>0?' · 新准入窗口。潜在需求 +3 千。':' · 竞品上市。潜在需求 −2 千。'));
     }
     if(s.event && s.quarter>=s.event.until)s.event=null;
     if(s.quarter%6===3)s.event={i:pick(s,3),until:s.quarter+3};
@@ -269,8 +310,6 @@ const F = (() => {
         d===4?p.evidence<76?t('More evidence needed','需补充证据'):t('Ready to submit','可申报') :
         d===5?t('Approved · prepare launch','已获批 · 筹备上市'):d===6?Q(16-p.age)+t(' protected','保护期'):t('Generic competition','仿制竞争');
       c.stats={[t('Evidence','证据')]:p.evidence+' / 76',[t('Potential','潜在需求')]:k(p.demand),[t('Expertise','经验加成')]:'+'+Math.min(6,s.exp[i]*2)+'%'};
-      if(p.royalty)c.stats[t('Royalty','分成')]=Math.round(p.royalty*100)+'%';
-      if(p.milestone)c.stats[t('Launch fee','上市费')]=money(p.milestone);
       if(d<4) {
         c.details=[t('Test feasibility, selectivity and safety.','验证可行性、选择性及安全性。'),t('Establish a safety profile.','确立安全性证据。'),t('Look for an early benefit signal.','评估早期获益信号。'),t('Confirm the signal on a larger scale.','扩大研究，验证前期结论。')][d]
           +t(' Four passes and 76 evidence required.',' 需通过四阶段并取得 76 点证据。');
@@ -298,25 +337,35 @@ const F = (() => {
         c.stats={[t('Stock','库存')]:k(p.stock),[t('Education','教育')]:p.train?'✓':'—',[t('Distribution','配送')]:p.route?'✓':'—'};
       }
       if(live(p)) {
-        c.details=plans(t)[p.access]+t(' · Sales start gradually. At 16Q generic competition cuts price and volume.',' · 销量逐步增长。16 季后仿制竞争拉低价格与销量。');
-        c.stats={[t('Sales','销售额')]:money(p.sales),[t('Demand','需求')]:k(need(s,p)),[t('Stock','库存')]:k(p.stock),[t('Price / 1k','千份价格')]:money(price(p))};
-        if(s.tech[10])c.stats[t('Next Q','下季')]=k(need(s,p,1));
+        c.details=plans(t)[p.access]+(p.age<2&&!s.tech[11]?t(' · Sales start gradually.',' · 销量逐步增长。'):'')
+          +t(' · After 16Q, generic competition cuts price and volume.',' · 16 季后仿制竞争拉低价格与销量。');
+        c.stats={[t('Sales','销售额')]:money(p.sales),[t('Demand','需求')]:k(need(s,p)),[t('Stock','库存')]:k(p.stock),[t('Price / 1k','千份价格')]:unitPrice(price(p))};
+        if(s.tech[10]) {
+          c.stats[t('Next Q','下季')]=k(forecastDemand(s,p));
+          if(j?.kind==='expand'&&j.left===1)c.details+=t(' Forecast excludes the pending indication.',' 下季预测不含待批适应症。');
+        }
         if(p.formula)c.stats[t('New format','新剂型')]='✓';
         if(p.expand)c.stats[t('Also covers','新增覆盖')]=area(t,(i+1)%3);
         if(!j) {
-          if(!p.formula)P('formula',t('New formulation','新剂型'),8,t('2Q · review a new format for +2k demand','2 季 · 新剂型审评后需求 +2 千'),busy,()=>job(p,{kind:'formula',time:2}));
+          // Compare the same future quarter with and without approval, including known expiry dates.
+          const impact=(kind,time,bonus)=>' · +'+k(bonus)+t(' potential demand · orders at completion if approved ',' 潜在需求 · 届时若获批，订单量 ')
+            +k(need(s,p,time))+' → '+k(need(s,{...p,[kind]:true},time));
+          if(!p.formula)P('formula',t('New formulation','新剂型'),8,Q(2)+t(' review',' 审评')+impact('formula',2,2),busy,()=>job(p,{kind:'formula',time:2}));
           if(!p.expand) {
             const time=s.tech[6]?2:3;
-            P('expand',t('New indication','新适应症'),s.tech[6]?8:14,Q(time)+' · '+area(t,(i+1)%3)+t(' · 82% study & review · +4k demand',' · 研究及审评通过率 82% · 需求 +4 千'),busy,()=>job(p,{kind:'expand',time,odds:82}));
+            P('expand',t('New indication','新适应症'),s.tech[6]?8:14,Q(time)+' · '+area(t,(i+1)%3)+t(' · 82% study & review',' · 研究及审评通过率 82%')+impact('expand',time,4),busy,()=>job(p,{kind:'expand',time,odds:82}));
           }
         }
         P('priority',s.priority===id?t('First in line','优先供货'):t('Prioritise supply','优先供货'),0,t('Allocate plant capacity here first.','优先分配工厂产能。'),s.priority===id&&no,()=>s.priority=id);
       }
       if(d>=5) {
         for(let a=0;a<3;a++) {
-          const trial={...p,access:a,age:d===5?2:p.age};
+          const trial={...p,access:a};
+          const orders=d===5
+            ? t('Launch demand ','上市首季需求 ')+k(need(s,trial))+t(' · mature (Q3) ',' · 成熟期（第 3 季）')+k(need(s,trial,2))
+            : k(need(s,trial))+t(' demand',' 需求');
           A(c,'access:'+id+':'+a,plans(t)[a],p.access<0?0:3,
-            k(need(s,trial))+t(' demand · ',' 需求 · ')+money(price(trial))+t('/1k · ','/千份 · ')+[t('full reimbursement','全额报销'),t('co-pay','共付'),t('regional contract','区域协议')][a],
+            orders+' · '+unitPrice(price(trial))+t('/1k · ','/千份 · ')+[t('full reimbursement','全额报销'),t('co-pay','共付'),t('regional contract','区域协议')][a],
             a===p.access && t('Current plan','当前方案'),()=>p.access=a);
         }
         if(d===5) {
@@ -328,6 +377,10 @@ const F = (() => {
             ()=>{p.stage=6;p.milestone=0;s.launches++;note(s,id+' · Launched!',id+' · 上市成功！')},'other');
         }
       }
+      // Include running contract terms after building each stage's statistics.
+      if(p.royalty)c.stats[t('Royalty','许可分成')]=Math.round(p.royalty*100)+'%';
+      if(s.bridge)c.stats[t('Bridge share','过桥融资分成')]='12%';
+      if(p.milestone)c.stats[t('Launch fee','上市费')]=money(p.milestone);
       if(d<6) {
         if(!j)tasks.push(...c.actions.filter(a=>!a.disabled));
         P('archive',t('Stop project','终止项目'),0,t('Lose this lead permanently and free its team.','永久放弃此项目，释放团队。'),false,
@@ -375,13 +428,17 @@ const F = (() => {
       const c=C('events','event',[t('Innovation prize','创新奖'),t('Regional alliance','区域合作'),t('Visiting fellows','客座学者')][i],
         t('Choose one reward before the offer closes.','在限时机会结束前选择一项奖励。'),{subtitle:Q(until-q)+t(' left','剩余')});
       A(c,'event:0',t('Take funding','获得资金'),0,t('Receive $5M now.','立即获得 $5M。'),false,()=>{book(s,'finance',5);s.event=null});
+      const extra=Math.max(0,4-s.boost);
+      const focus=t('New studies +4 success points (98% cap). ','新研究成功率 +4 个百分点（上限 98%）。')
+        +Q(s.boost)+' → '+Q(s.boost+extra)+' (+'+Q(extra)+')';
+      const blocked=i===0&&!extra?t('Already active for at least 4Q','当前加成已达 4 季或以上'):i===2&&s.quality===100&&no;
       A(c,'event:1',[t('Research focus','集中研发'),t('Factory support','工厂支持'),t('Quality workshop','质量研讨会')][i],0,
-        [t('+4 success points for studies started in the next 4Q.','未来 4 季开始的研究成功率 +4 个百分点。'),t('Capacity +2k.','产能 +2 千。'),t('Quality +3.','质量 +3。')][i],i===2&&s.quality===100&&no,
+        [focus,t('Capacity +2k.','产能 +2 千。'),t('Quality +3.','质量 +3。')][i],blocked,
         ()=>{if(i===0)s.boost=4;if(i===1)s.capacity+=2;if(i===2)s.quality=Math.min(100,s.quality+3);s.event=null});
     }
     if(s.market) {
       const {a,n,until}=s.market;
-      C('events','market',area(t,a),t('Market demand ','市场需求 ')+(n>0?'+':'')+k(n)+' · '+Q(until-q),{area:a});
+      C('events','market',area(t,a),t('Potential demand ','潜在需求 ')+(n>0?'+':'')+k(n)+' · '+Q(until-q),{area:a});
     }
     if(s.boost)C('events','boost',t('Research focus','集中研发'),t('New studies +4 success points.','新研究成功率 +4 个百分点。'),{subtitle:Q(s.boost)});
     const checks=goals(s);
@@ -390,7 +447,8 @@ const F = (() => {
       {stats:Object.fromEntries(targets.map((v,i)=>[v,checks[i]?'✓':'—']))});
     [[t('First spark','星火'),s.collection.length>0],[t('Breakthrough','突破'),s.breaks>0],[t('Cleared for launch','获批'),s.approvals>0],[t('First launch','首次上市'),s.launches>0],[t('Integrator','并购专家'),s.mergers>0],[t('Patent veteran','穿越专利悬崖'),s.expired>0],[t('Century house','百年药企'),s.status==='won']].forEach(([title,active],i)=>C('collection','badge'+i,title,'',{active,subtitle:active?t('Unlocked','已解锁'):t('Locked','未解锁')}));
     C('collection','library',t('Compound archive','候选档案'),s.collection.slice(-30).join(' • '),{subtitle:String(s.collection.length)});
-    const turn=A(null,'next',t('Next quarter','下一季度'),0,t('Resolve all work and pay ','结算全部项目，支付 ')+money(overhead(s))+t(' overhead.',' 固定成本。'),false,()=>advance(s));
+    const deadline=s.status==='playing'&&s.event?.until===q+1?t('News offer expires this quarter. ','动态中的奖励本季到期。'):'';
+    const turn=A(null,'next',t('Next quarter','下一季度'),0,deadline+t('Resolve all work and pay ','结算全部项目，支付 ')+money(overhead(s))+t(' overhead.',' 固定成本。'),false,()=>advance(s));
     if(want)return {enabled,acts};
     const pending=s.projects.filter(p=>!live(p)), products=s.projects.filter(live);
     const retiring=products.length && products.every(p=>p.stage===7) && !checks[6];
@@ -411,14 +469,14 @@ const F = (() => {
     if(!enabled.has(next))next='next';
     const goal=!s.collection.length?t('Discover your first lead','发现首个候选项目'):!s.approvals?t('Earn your first approval','取得首次批准'):!s.launches?t('Launch your first product','完成首次上市'):targets[checks.indexOf(false)]||t('Close the quarter','完成本季度');
     const move=acts.find(a=>a.id===next);
-    const hint=next==='next'?t('Advance time to resolve work and sales.','推进时间，结算研究和销售。'):
+    const hint=deadline+(next==='next'?t('Advance time to resolve work and sales.','推进时间，结算研究和销售。'):
       next==='capacity'?t('Orders exceed available supply. Expand production.','订单超出供货能力，请扩产。'):
       next.startsWith('discover:')?(retiring?t('Patents expired. Start a successor.','专利已到期，启动后续研发。'):s.launches===1?t('Choose another field to diversify.','选择另一个领域，分散风险。'):t('Pick a candidate to start research.','选择候选项目，开始研究。')):
-      move?move.label+(move.desc?' · '+move.desc:''):goal;
-    const burn=h.revenue>0?h.overhead+h.production+h.royalty-h.revenue:overhead(s);
+      move?move.label+(move.desc?' · '+move.desc:''):goal);
+    const burn=h.revenue>0?tenths(h.overhead)+tenths(h.production)+tenths(h.royalty)-tenths(h.revenue):tenths(overhead(s));
     return {mode:s.mode,quarter:q,cash:s.cash,teams:s.teams,free:free(s),reach:s.reach,revenue:h.revenue,rd:h.rd,net:h.net,
-      runway:burn<=0?null:Math.max(0,Math.floor(s.cash/burn)),quality:s.quality,capacity:s.capacity,inventory:sum(s.projects,p=>p.stock),supply:supply(s),
-      legacy:s.legacy,score:Math.round(Math.min(650,s.reach/1000)+s.approvals*120+(s.quality-80)*4+s.launches*100+(s.requested?supply(s):0)+s.tech.filter(Boolean).length*15+s.breaks*10+(s.status==='won'?Math.max(0,600-6*q):0)),
+      runway:burn<=0?null:Math.max(0,Math.floor(tenths(s.cash)/burn)),quality:s.quality,capacity:s.capacity,inventory:sum(s.projects,p=>p.stock),supply:supply(s),
+      legacy:s.legacy,score:Math.round(Math.min(650,s.reach/1000)+s.approvals*120+(s.quality-80)*4+s.launches*100+(s.requested?supply(s):0)+s.tech.filter(Boolean).length*15+s.breaks*10+(s.status==='won'?Math.max(0,600-6*(q-1)):0)),
       status:s.status,ending:s.status==='won'?t('A lasting company. Carry $5M more into your next era, up to $25M.','基业长青。下个时代额外带入 $5M，上限 $25M。'):s.status==='lost'?t('Cash ran out. Preserve runway and use Board funding before the next close.','现金耗尽。下次结算前请保留运营资金并利用董事会融资。'):'',
       goal,hint,progress:Math.round(100*checks.filter(Boolean).length/7),next,history:s.history,
       log:s.log.map(([n,en,cn])=>'Q'+n+' · '+(zh?cn:en)),projects,sections,advance:turn};
@@ -435,6 +493,6 @@ const F = (() => {
     enabled.get(id)();
     return true;
   }
-  return {newGame,act,view:(s,lang='en')=>build(s,lang,false),actions:s=>Array.from(build(s,'en',true).enabled.keys())};
+  return {newGame,restoreExpertise,projectClose,act,view:(s,lang='en')=>build(s,lang,false),actions:s=>Array.from(build(s,'en',true).enabled.keys())};
 })();
 if(typeof module!=='undefined')module.exports=F;

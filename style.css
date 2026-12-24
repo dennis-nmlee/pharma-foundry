@@ -63,7 +63,17 @@ nav{display:flex;flex-direction:column;background:linear-gradient(#142540,#0e1b3
 .pin.discovery{left:17%;top:40%;--c:var(--mint)}
 .pin.pipeline{left:50%;top:25%;--c:#b5a3ff}
 .pin.operations{left:83%;top:44%;--c:#ffc66b}
-.warning{background:#922433;position:absolute;bottom:10px;left:10px;padding:8px}
+.warning,.save-alert{font-size:14px;line-height:1.35;font-weight:700;min-height:44px;width:100%;padding:12px 16px}
+.warning{background:#982f3f;color:white}
+.save-alert,.forecast.risk{background:#ffebe8;color:#902538}
+.save-alert{border-radius:12px}
+button.clock{border-radius:8px;min-height:34px;gap:6px;white-space:nowrap}
+button.clock:hover{background:#ffffff12}
+.forecast{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px;border-radius:12px;background:#d6f5eb;color:#08544e;font-weight:700}
+.forecast strong{white-space:nowrap;font-size:18px}
+.finance .forecast{margin:12px 0}
+.sheet-body>.next{padding:10px 12px}
+
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #ffffffb0}70%{box-shadow:0 0 0 10px #ffffff01}}
 .dock{display:flex;gap:clamp(16px,2vw,40px);padding:16px clamp(16px,2vw,40px) 24px;box-shadow:0 -6px 15px #10213a33;z-index:1;background:linear-gradient(130deg,#182e4a,#101e33);border-top:1px solid #ffffff47}
 .rack{flex:1;min-width:0}
