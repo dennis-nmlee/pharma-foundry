@@ -290,7 +290,7 @@ function compare(count) {
       mode, strategy, won:wins.length, lost:losses.length,
       open:count-wins.length-losses.length,
       launch:quantile(launches,.5),
-      win:quantile(wins.map(r=>r.s.quarter),.5),
+      win:quantile(wins.map(r=>r.s.quarter-1),.5),
       moves:quantile(wins.map(r=>r.moves.length),.5),
       score:quantile(wins.map(r=>F.view(r.s).score),.5),
       peak:quantile(peaks,.5), max:Math.max(...peaks)

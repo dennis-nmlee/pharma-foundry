@@ -55,9 +55,16 @@ async function profile(browser, width, height, mobile = false) {
   async function visible(css) {
     return (await scope()).locator(css + ':visible').first().isVisible()
   }
+  let previousTouch
   async function click(css) {
     const target = (await scope()).locator(css + ':visible').first()
-    if (mobile) await target.tap()
+    if (mobile) {
+      // A deliberate second purchase or turn falls outside the accidental double-tap window.
+      // Rapid input is exercised separately in the release regression tests.
+      if (previousTouch === css && css.startsWith('[data-act=')) await page.waitForTimeout(240)
+      await target.tap()
+      previousTouch = css
+    }
     else await target.click()
     clicks++
     exercised.add(css.replace(/:[^"]+"/, ':*"'))
@@ -282,7 +289,7 @@ async function victory(browser) {
   assert.deepEqual(await c.game(),copy(run.s))
   await c.layout('Win')
   await c.persist()
-  console.log('  Seed', run.s.seed, 'won in', run.moves.length, 'moves through Q'+run.s.quarter)
+  console.log('  Seed', run.s.seed, 'won in', run.moves.length, 'moves after',run.s.quarter-1,'completed quarters')
   const nextEra = await c.start('founder')
   assert.equal(nextEra.legacy,1)
   assert.equal(nextEra.cash,125)
