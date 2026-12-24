@@ -19,7 +19,7 @@ The optional positive integer argument sets the number of seeds **per mode and p
 
 Each policy sees current choices. It cannot inspect future random draws. Campaigns start from ordinary new games with no legacy bonus. Each policy and mode uses the same starting seed set, calculated as the low 32 bits of the seed index times 2,654,435,761, from index one. Choices change the order of subsequent random draws.
 
-The cap is 96 completed quarters. A campaign still playable at that point is counted as open. It is neither a win nor a cash failure. The first-launch statistic measures the first **new** product launched, including in a start with a product already on sale. Win timing uses the displayed quarter when the end screen appears. Reported medians use the lower middle observation for even samples.
+The cap is 96 completed quarters. A campaign still playable at that point is counted as open. It is neither a win nor a cash failure. The first-launch statistic measures the first **new** product launched, including in a start with a product already on sale. Win timing counts completed quarters. Reported medians use the lower middle observation for even samples.
 
 ### Policies
 
@@ -33,50 +33,49 @@ The cap is 96 completed quarters. A campaign still playable at that point is cou
 
 The first four policies share grant, bridge funding, QA and capacity rules. They stop adding leads once four assets are in the company. This ceiling is a bot simplification. The game allows a rolling pipeline.
 
-## Results
+## Results · Version 1.1
 
-Reproduction command on Node.js 24.24.0
+Run these commands with Node.js 24.24.0 to reproduce the comparison and independently recompute the ledger on the same campaign grid.
 
 ```sh
-node tests/engine.cjs 100
+node tests/engine.cjs 150
+node tests/finance.cjs 150
 ```
 
-All 17 test groups passed. The suite exercised 25 action families. The comparison ran 100 seeds per cell across four scenarios and five policies. The 2,000 runs yielded 1,841 wins, 124 insolvencies and 35 campaigns still running after 96 quarters.
+All 17 engine groups and 10 finance groups passed. The engine exercised 25 action families. The 3,000 runs yielded 2,758 wins, 191 insolvencies and 51 open campaigns. All 111,403 closes matched the independent calculation.
 
-### Outcomes per 100 campaigns
+### Outcomes per 150 campaigns
 
-Each cell shows wins / insolvencies / still playing.
+Each cell shows wins / insolvencies / still playing at the 96-quarter cap.
 
-| Policy | Founder | Rescue | Patent cliff | Daily |
+| Policy | Founder | Turnaround | Patent cliff | Daily |
 | --- | ---: | ---: | ---: | ---: |
-| Staggered | 100 / 0 / 0 | 98 / 0 / 2 | 100 / 0 / 0 | 99 / 1 / 0 |
-| Parallel | 88 / 2 / 10 | 98 / 2 / 0 | 30 / 70 / 0 | 73 / 6 / 21 |
-| Thorough | 100 / 0 / 0 | 88 / 12 / 0 | 100 / 0 / 0 | 98 / 2 / 0 |
-| Partnership | 98 / 2 / 0 | 97 / 1 / 2 | 77 / 23 / 0 | 99 / 1 / 0 |
-| Guided | 100 / 0 / 0 | 99 / 1 / 0 | 100 / 0 / 0 | 99 / 1 / 0 |
+| Staggered | 150 / 0 / 0 | 148 / 0 / 2 | 150 / 0 / 0 | 149 / 1 / 0 |
+| Parallel | 132 / 3 / 15 | 147 / 2 / 1 | 48 / 102 / 0 | 111 / 8 / 31 |
+| Thorough | 148 / 2 / 0 | 134 / 16 / 0 | 147 / 3 / 0 | 144 / 6 / 0 |
+| Partnership | 146 / 4 / 0 | 147 / 1 / 2 | 114 / 36 / 0 | 145 / 5 / 0 |
+| Guided | 150 / 0 / 0 | 149 / 1 / 0 | 150 / 0 / 0 | 149 / 1 / 0 |
 
 ### Founder pacing
 
-| Median | First launch quarter | Win quarter | Actions in wins | Score in wins |
+| Median | First launch quarter | Completed quarters to win | Actions in wins | Score in wins |
 | --- | ---: | ---: | ---: | ---: |
-| Staggered | 12 | 39 | 88 | 1,521 |
-| Parallel | 13 | 31 | 86 | 1,554 |
-| Thorough | 15 | 48 | 97 | 1,501 |
-| Partnership | 9 | 35 | 78 | 1,622 |
-| Guided | 13 | 42 | 84 | 1,509 |
+| Staggered | 12 | 38 | 88 | 1,527 |
+| Parallel | 13 | 30 | 85 | 1,564 |
+| Thorough | 15 | 46 | 97 | 1,502 |
+| Partnership | 9 | 34 | 78 | 1,634 |
+| Guided | 13 | 40 | 83 | 1,513 |
 
-### What changed and what remains uncertain
+### Interpreting the comparison
 
-- Early hint-following tests showed that after three launches in one field the guide could fill all five research slots with the next field. The revised guide suggests diversification earlier and avoids adding work to a full schedule. It now wins 398 of 400 test runs. A player who follows every hint can complete the game quite reliably. Improving speed and score is a harder objective.
-- Starting in parallel produced the fastest median Founder win, but its cash commitments hurt the patent-cliff scenario. Earlier licensing brought the first sale forward, at the cost of a launch payment and ongoing royalties. No tested policy led on every measure.
-- All 35 open runs had four off-patent products. Of those, 34 lacked positive four-quarter operating cash flow, 24 missed the cash threshold and 14 missed the supply threshold. These groups overlap. The smallest available action list still contained 15 choices. Legal actions alone cannot guarantee recovery from an exhausted treasury.
-- The highest quarter-end or starting cash balance in the comparison was $156.4M. In a separate check, ten founders stopped research and investment immediately after their first launch. All ten eventually lost money after patent expiry and became insolvent within 240 more quarters. These checks cannot exclude every profitable strategy in an uncapped game.
-- An early test found that a rounded zero could change sign after JSON reload. The engine now normalises zero. A second regression test verifies that building inventory buffers cannot displace another product's current orders.
+- Following the hints won 598 of 600 campaigns. Time to completion and score still vary.
+- Parallel research produced the fastest median Founder victory but only 48 wins in 150 Patent cliff runs. A licence brought forward the first launch in Founder at the cost of a launch payment and royalties.
+- All 51 open campaigns had exhausted their patents. Of those, 50 missed positive operating cash flow, 37 missed the cash target and 19 missed the supply target. These groups overlap. Each had at least five legal moves. The four-asset limit on the first four policies constrains their recovery options.
 
-The bots exercise game rules. Their actions include quarter advances and exclude interface navigation. The tests give no human session-length, enjoyment, or retention estimate.
+The bots count quarter advances as actions and omit menu navigation. This sample cannot measure human enjoyment, playtime or retention.
 
 ## 中文摘要
 
-在四个场景中分别采用错峰、并行、深入研究、外部合作和跟随提示五种策略，每种组合运行 100 个相同起始种子。17 组测试通过，覆盖 25 类操作。共运行 2,000 局，1,841 局获胜，124 局资金耗尽，35 局在 96 个季度后仍可继续。上表每格按胜局、破产、仍在经营排列。
+四个场景各使用五种策略，每种组合测试 150 个起始种子。3,000 局中，2,758 局获胜，191 局资金耗尽，51 局在第 96 季后仍可继续。独立复算 111,403 次季度结算，账目全部一致。第一张表按胜局、破产、仍在经营排列。
 
-创业模式下，跟随提示首次上市的中位时间为第 13 季，获胜时间为第 42 季，获胜局操作次数中位数为 84。并行开发能加快部分局次的进度，却容易在专利悬崖场景中耗尽资金。35 局未结束的模拟均有四款专利到期产品，策略程序此时已停止新增项目，玩家仍可另行决策。模拟结果不能证明真人平均游玩十分钟。
+跟随提示的 600 局中有 598 局获胜。创始人模式下，并行策略获胜所需季度的中位数最少，但在专利悬崖场景只赢了 48 局。未结束的 51 局中有 50 局经营现金流未达标。策略程序有项目数量限制，真人玩家仍可另作选择。模拟结果不能衡量真人游玩时长、体验或留存。

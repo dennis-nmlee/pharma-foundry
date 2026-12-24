@@ -1,32 +1,57 @@
 # Verification · 测试记录
 
-Local release checks, 24 December 2026. These checks use the actual game and a browser-local save. No external product analytics or human playtime data were collected.
+**Pharma Foundry 1.1 · 24 December 2026**  
+Reproduce from the repository root with Node.js 24.24.0 and Playwright 1.62.1. The browser runs used headless Chromium 143.0.7499.0 on Linux, local game files and disposable profiles.
 
-2026 年 12 月 24 日本地版本测试。使用实际游戏与本地存档，不采集外部统计或真人时长数据。
+**百年药企 1.1 · 2026 年 12 月 24 日**  
+使用本地游戏文件及独立浏览器环境进行测试。可在项目根目录执行以下命令。
 
-## Rules and economy · 规则与经济系统
+```sh
+node tests/engine.cjs 150
+node tests/finance.cjs 150
+node tests/decisions.cjs
+node tests/storage.cjs
+npm install --no-save --package-lock=false playwright@1.62.1
+npx playwright install chromium
+node tests/browser.cjs
+node tests/release.cjs
+```
 
-Node.js 24.24.0 ran `node tests/engine.cjs 100`. All 17 test groups passed across 25 action families. See the [simulation table and sampling limits](BALANCE.md). The 2,000 campaigns yielded 1,841 wins, 124 cash failures and 35 unfinished games at the 96-quarter cutoff. No sampled unfinished game was locked out of actions. One founder policy won sooner by running parallel trials but lost more often. A guided start usually won, leaving speed and final score as harder challenges.
+Set `CHROMIUM_PATH` to use an existing Chromium executable. Browser tests simulate storage failures only in their isolated contexts.
 
-17 组引擎测试通过，覆盖 25 类操作。2,000 次模拟中有 1,841 局获胜、124 局资金耗尽、35 局到第 96 季仍可继续。并行研发可能更快，但失败风险更大。跟随引导通常能过关，进阶挑战在于效率与得分。
+## Release checks · 版本验证
 
-## Chromium · 浏览器
+| Suite | Passed | What the tests check |
+| --- | ---: | --- |
+| [Engine](../tests/engine.cjs) | 17 | 25 action families, evidence, capacity, upgrade effects, goal thresholds, replay and campaign policies |
+| [Finance](../tests/finance.cjs) | 10 | Quarter preview, commercial settlement, fees, runway, expertise, forecast and score |
+| [Decisions](../tests/decisions.cjs) | 16 | Launch comparisons, licence terms, research awards, incremental orders, expiry and accurate prices |
+| [Storage](../tests/storage.cjs) | 6 | 27 malformed fixtures, 296 state round trips, interrupted saves, stale tabs, resumption and reset |
+| [Browser](../tests/browser.cjs) | 6 | 477 clicks or taps across 51 control patterns, including a Founder win in 90 moves after 37 completed quarters |
+| [Release](../tests/release.cjs) | 7 | Cash recovery through Boardroom and News, failed saves, tab conflicts, retry, UTC boundary, focus, repeated taps |
 
-Playwright 1.62.1 and headless Chromium 143.0.7499.0 on Linux, using isolated profiles and the local game files. Set `CHROMIUM_PATH` to the installed browser and run `node tests/browser.cjs`. The run passed **6 suites, 477 clicks or taps, 51 distinct control patterns**. No external game requests, console errors or page exceptions were detected.
+[3,000 campaign results](BALANCE.md) cover four scenarios and five policies. The independent ledger check replayed that same grid and matched all 111,403 quarter closes. The two runs represent the same set of campaigns.
 
-| Test / 测试 | Observed / 结果 |
-|---|---|
-| 1440 × 900 desktop | Keyboard entry and Escape, both languages, concurrent studies, settings and resume passed / 键盘、双语、并行研究、设置与恢复通过 |
-| 390 × 844 touch | Portrait controls, panel navigation, action costs and reload passed / 竖屏、触控、操作成本与重载通过 |
-| 320 × 568 touch | Narrow layout and EN/ZH panels passed / 窄屏与中英文界面通过 |
-| Scenarios | Daily replay, rescue, patent expiry, all 14 upgrades, licensing, acquisition, lifecycle, bankruptcy, restart passed / 每日重玩、救援、专利到期、14 项升级、许可、收购、生命周期、破产与重开通过 |
-| Seed 1 full founder run | Victory at displayed Q38 after 90 moves, all eight stages, every autosave reconciled with the engine. Legacy and reset passed / 第 38 季获胜，90 步，八阶段逐步核对，传承与重置通过 |
-| Storage failures | Invalid JSON, invalid rarity and unavailable storage were recoverable / 损坏的 JSON、异常稀有度及禁用存储可恢复或继续 |
+49 组规则、决策、财务及存档测试和 13 组浏览器测试全部通过。四个场景、五种策略共模拟 3,000 局，独立复算 111,403 次季度结算，账目一致。
 
-Visual inspection of additional sizes included 1280 × 720, 1184 × 700, 1024 × 768 and 890 × 650. Refinements included shorter phone objectives, fitting the next-quarter control above the bottom navigation, a quarter preview, persistent news, direct coverage comparisons and foregrounding remaining launch tasks. Study feedback and score effects respect the motion setting.
+## What changed · 修复清单
 
-额外检查了上述多种分辨率。改进包括小屏目标文字、底部导航与结算按钮位置、季度预览、事件摘要、准入方案比较和上市任务顺序。
+| QA | Change and acceptance example | Test files |
+| --- | --- | --- |
+| PF-01 | A predicted loss requires confirmation. In Turnaround, hire four teams and inspect the acquisition. Taking the grant changes the close from −$1.2M to $20.8M. Zero cash remains playable. | finance, release |
+| PF-02 | Compute postings using integer units. A $1.35M fee posts at $1.4M. Historical rows stay intact. | finance |
+| PF-03–05 | Show save failures on the first failed action. Retry the pending state, detect changes in other tabs and preserve damaged saves until confirmed reset. | storage, release |
+| PF-06–07 | Retry the same mode and seed after a loss. Compute whole quarters of runway without losing a turn to floating point. | release, finance |
+| PF-08–10 | Distinguish launch and mature demand. Keep deal and bridge terms visible. Forecast known changes without assuming a successful trial. | decisions, finance |
+| PF-11–13 | Disable awards that add no time, guard repeated inputs and explain potential demand versus additional orders. | decisions, release |
+| PF-14–16 | Credit inherited approval expertise and the initial 220 points. End reports and time bonuses count only completed quarters. | finance, release |
+| PF-17–18 | Keep the selected UTC date through confirmation. Return focus to the settings opener after a change. | release |
+| PF-19–20 | Show limited offers even with an empty journal. Display exact post-expiry unit prices. | decisions, release, finance |
 
-The README images are Chromium screenshots. The opening view uses a fresh founder game with seed 1. The other three show states from that same reproducible campaign, including a Chinese-language mobile view. The test run covers representative combinations. It cannot establish that every possible random sequence or device behaves identically. Device emulation does not test physical iOS hardware. This is a basic accessibility check, without a formal audit, assistive-technology panel or external human playtest. Local runs establish no particular network's access to GitHub Pages.
+## Limits · 范围
 
-截图取自 Chromium 中种子为 1 的实际游戏，包括中文竖屏。测试覆盖代表性路径，无法穷举所有随机组合或设备。手机模拟不等于 iOS 真机测试。无障碍检查为基础检查，未开展正式审计或外部真人试玩。本地测试不证明任何特定网络可以访问 GitHub Pages。
+A separate bilingual QA pass exercised 69 action variants each on English desktop and Chinese touch layouts. All 138 outcomes matched. A layout pass across 14 sizes, two languages and three campaign states checked 84 frames. Narrow phones have intentionally scrollable project cards. Short landscape windows require vertical scrolling to reach the next-quarter button.
+
+Play in one tab. A stale tab checks the saved snapshot before a write. Browser storage cannot guarantee an atomic update when two tabs write simultaneously. These automated runs do not establish physical iOS compatibility, assistive-technology coverage, human retention or network availability in any particular location.
+
+额外测试覆盖英文桌面端和中文触控端各 69 种操作，138 次结果均符合预期。14 种尺寸、两种语言和三种游戏状态共检查 84 个界面。窄屏项目卡可横向滑动，横屏高度不足时需向下滚动才能结算。请尽量只在一个页面中操作，两个页面同时写入时浏览器无法保证存档同步。测试未覆盖 iOS 真机、完整辅助技术、真人留存或特定地区的网络可用性。

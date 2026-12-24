@@ -22,6 +22,10 @@
 | Patent cliff / 专利悬崖 | $48M, one marketed product with six protected quarters left / 一款在售产品，专利保护还剩六季 |
 | Daily / 每日挑战 | UTC date seed, $96–112M, initial research and market bonuses, no legacy bonus / 按 UTC 日期生成，同日同起点，带有研究和市场加成，无传承加成 |
 
+Tap the campus date to preview the current close. The balance includes committed spending, overhead, sales, production and revenue shares. The preview leaves research outcomes and random draws untouched. A negative balance triggers a second decision. Check the available grant, bridge funding or News award before accepting a loss. Closing with exactly zero keeps the company running.
+
+点击园区日期可预览结算现金，包括已投入的费用、固定开支、销售、生产成本及分成。预览不会改变研究结果或随机序列。若预计结算现金为负，系统会要求再次确认。可先查看科研资助、过桥融资或动态奖励。现金刚好为零仍可继续经营。
+
 ## Development · 研发
 
 All costs below use millions of fictional dollars. A quarter is one turn. Time stops between turns. New leads cost $4M, $6M or $8M by rarity. The discovery pool refreshes every six quarters and replaces a selected card immediately. Keep up to five unfinished projects. Stopping one permanently frees its slot and any assigned team. Sunk costs remain spent.
@@ -36,6 +40,10 @@ All costs below use millions of fictional dollars. A quarter is one turn. Time s
 | Phase III · confirmation / III 期确证 | 15 | 3 | 79% | 20 | 4 |
 
 The card displays the final odds at commitment. Add the lead's aptitude, two points per approval in that field (up to six), applicable upgrades and any research award. An extended study takes one extra quarter, adds ten percentage points and earns eight extra evidence on success. All core study odds cap at 98%. Each successful study also has a 12% chance of four breakthrough evidence.
+
+The inherited Patent cliff approval contributes expertise immediately. Research focus adds four percentage points to newly started studies for up to four quarters. Accepting it tops up the remaining duration to four. It is unavailable if four or more quarters already remain.
+
+专利悬崖开局已获批的产品会立即计入领域经验。集中研发使新启动的研究成功率提高四个百分点，领取时将剩余时间补至四季。剩余时间已有四季或以上时，此选项不可用。
 
 An inconclusive study gives no evidence. Redesign the study at 60% of its selected cost rounded up, with nine extra percentage points per unsuccessful attempt at this stage, capped at 18. Earlier stages never need repeating. A $7M partnership adds two evidence per future successful core study.
 
@@ -75,9 +83,13 @@ The plant starts at 10k per quarter. Expansion adds 6k for $12M. It manufactures
 
 **示例**　成熟产品的潜在市场为一万份，采用共付覆盖且无其他修正，需求为八千。若期初无库存，销售额为 14.4，生产成本为 4.8。固定开支为 2 且没有分成或其他支出时，本季现金增加 7.6。
 
+The access panel distinguishes first-quarter orders from mature demand. The forecast includes known changes such as a qualifying format review finishing this turn or launch intelligence coming online. A trial that still needs a successful roll and future market events remain uncertain. Compare plans using the exact unit price. For example, shared coverage after expiry pays $0.936M per 1k units.
+
+准入面板区分上市首季订单与成熟期需求。预测纳入本季确定完成的合规剂型审评或上市洞察升级。仍需随机判定的研究和未来市场事件不计入。比较方案时可查看精确单价，例如专利到期后共付方案每千份销售额为 $0.936M。
+
 ## Financing and transactions · 财务与交易
 
-Spend when you commit. At each close, the engine pays operating costs, ships products, resolves work and upgrades, then checks cash and goals. Ledger entries are rounded to $0.1M. The last quarter's net change includes financing. The four-quarter sustainability test excludes financing.
+Spend when you commit. At each close, the engine pays operating costs, ships products, resolves work and upgrades, then checks cash and goals. Amounts are rounded to the nearest $0.1M before posting. Halfway amounts round up in magnitude. For example, 18% of $7.5M posts as a $1.4M charge. Existing ledger entries keep their original values. The last quarter's net change includes financing. The four-quarter sustainability test excludes financing.
 
 - Net cash change = sales + funds received − R&D − overhead − production − royalties − other spending.
 - Overhead = 1.6 + 0.8 × extra teams above two + 0.06 × extra capacity above 10k measured in thousands + 0.005 × quality. Hire a team for $9M, up to eight total. Spend $8M to add six quality, capped at 100.
@@ -85,7 +97,7 @@ Spend when you commit. At each close, the engine pays operating costs, ships pro
 - At $70M cash or less, collect a one-time $22M grant. At $30M or less, accept $36M once in exchange for 12% of all future sales. Limited awards appear every six quarters for three turns, offering $5M or an operating benefit.
 - A Phase II asset is available on an eight-quarter offer cycle. Pay $2M for due diligence to reveal integration costs of $0M, $4M, $8M or $12M on top of a $23–31M valuation. Acquisition brings one team. A license brings no team. Pay $8M now, $6M at launch and 18% of sales, or negotiate $3M now, $13M at launch and 22% of sales. Bridge and licensing shares add together.
 
-决定投入时立即付款。季末顺序为扣除运营成本、供货销售、结算研究与升级、检查现金和目标。账目取整到 0.1。上季净变动包括融资，四季可持续经营考核扣除融资。
+决定投入时立即付款。季末顺序为扣除运营成本、供货销售、结算研究与升级、检查现金和目标。入账金额按绝对值四舍五入至 0.1。例如 7.5 的 18% 按 1.4 扣款。旧账目保留原值。上季净变动包括融资，四季可持续经营考核扣除融资。
 
 - 现金净变动 = 销售 + 融资和资助 − 研发 − 固定开支 − 生产 − 分成 − 其他支出。
 - 固定开支 = 1.6 + 0.8 × 超出两个的团队数 + 0.06 × 超出一万的产能千份数 + 0.005 × 质量。花费 9 组建团队，最多八个。花费 8 使质量增加 6，上限 100。
@@ -119,8 +131,12 @@ One upgrade can be underway at a time. Benefits apply once installed. Committed 
 
 A negative balance at quarter close ends the campaign. Meet all seven conditions together at a close to win. The first six track three launches, two original fields, one expired patent, quality ≥90, cumulative shipments ≥90% of orders, and at least 140,000 coverage units with a broad plan active. The seventh requires at least $40M cash and positive aggregate net cash flow over four completed quarters after subtracting funds received.
 
-Score rewards coverage up to 650k, approvals, launches, quality improvements, reliability, breakthroughs and upgrades. Finishing earlier awards up to 600 extra points, reduced by six each quarter. Each completed era adds $5M to the next starting reserve up to $25M, except in the daily challenge. New games replace the local campaign. Resetting all progress clears accumulated rewards too.
+Score rewards coverage up to 650k, approvals, launches, quality improvements, reliability, breakthroughs and upgrades. The time bonus is 600 minus six per completed quarter, with a minimum of zero. The report identifies the last quarter actually closed. Each completed era adds $5M to the next starting reserve up to $25M, except in the daily challenge. New games replace the local campaign. Resetting all progress clears accumulated rewards too.
 
 季末现金为负即告失败。需在同一次季末检查中同时完成七项目标。前三项为三款产品上市、覆盖两个原始领域、经历一次专利到期。其余四项为质量至少 90、累计供货率至少 90%、累计覆盖至少 14 万人次且有一款产品采用普惠方案、现金至少 40 且最近四个完整季度扣除融资和资助后的合计现金净变动为正。
 
-得分奖励累计覆盖（最高计 65 万）、获批、上市、质量提升、供货率、突破和科技升级。越早完成时代，时间奖励越高，最高 600 分，每季递减 6 分。每完成一个时代，未来初始资金增加 5，上限 25，每日挑战除外。新游戏会替换本机存档。重置全部进度也会清除累积奖励。
+得分奖励累计覆盖（最高计 65 万）、获批、上市、质量提升、供货率、突破和科技升级。越早完成时代，时间奖励越高，最高 600 分，每完成一季递减 6 分，最低为零。总结显示最后实际结算的季度。每完成一个时代，未来初始资金增加 5，上限 25，每日挑战除外。新游戏会替换本机存档。重置全部进度也会清除累积奖励。
+
+After a loss, **Try again** starts the same scenario with the original seed. Selecting Daily in the scenario menu uses the UTC date shown there, even if midnight passes during confirmation. Reopen the menu to see the new day.
+
+失败后点击**重新挑战**，会使用原来的随机种子重开同一场景。选择每日挑战时按菜单显示的 UTC 日期开局，确认期间跨过零点也不变。重新打开菜单可查看新一天的挑战。
