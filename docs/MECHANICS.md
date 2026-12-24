@@ -28,11 +28,11 @@ Tap the campus date to preview the current close. The balance includes committed
 
 ## The 17th Stop · 第十七站
 
-The gold campus file and **Boardroom** open the same story. The opening vote is available immediately. One more file opens every two quarters. First approval, first launch and first patent expiry each bring the schedule forward by one file. A third launch opens every remaining file. A Patent cliff start credits the inherited approval and launch. You can defer any vote without missing it during the era.
+Choose **Play story** when the title appears. The campus file and **Boardroom** open the same story. Use **Settings → Replay opening** to revisit the prologue. The timeline is manual when motion is disabled. The opening vote is available immediately. One more file opens every two quarters. First approval, first launch and first patent expiry each bring the schedule forward by one file. A third launch opens every remaining file. A Patent cliff start credits the inherited approval and launch. You can defer any vote without missing it during the era.
 
 Each vote puts one decision in the signed minutes. Your seed and earlier votes select one of three cases per slot. Replaying a campaign and changing a decision can bring a different file to your desk. Reading and voting do not use a study roll or close a quarter. Costs are posted to Other costs when you commit.
 
-点击园区的金色档案或从董事会进入剧情。开局即可表决，此后每两季新增一份。首次获批、首次上市、首次专利到期，各提前解锁一份。第三款产品上市后，剩余档案全部开放。专利悬崖会计入接手产品的获批及上市记录。本时代结束前可随时补办。
+点击序幕的进入剧情，或从园区档案和董事会进入剧情。可在设置中重播序幕。关闭动画后手动切换序幕画面。开局即可表决，此后每两季新增一份。首次获批、首次上市、首次专利到期，各提前解锁一份。第三款产品上市后，剩余档案全部开放。专利悬崖会计入接手产品的获批及上市记录。本时代结束前可随时补办。
 
 每份纪要保留当季的投票。初始种子及既往决策决定每个节点的三个议题中出现哪一个。阅读及表决不影响研究随机数，也不消耗季度。收费选项立即计入其他成本。
 
@@ -125,6 +125,25 @@ Spend when you commit. At each close, the engine pays operating costs, ships pro
 - 常规生产每千份成本为 0.6。可维持季数按现金除以近期经营净消耗估算，未计新投资。无穷符号表示当前经营收入足以覆盖运营开支，专利、订单与投资仍会改变结果。
 - 现金不超过 70 时可一次性领取 22 的科研资助。不超过 30 时可一次性融资 36，代价是支付未来全部销售额的 12%。每六季出现一次为期三季的奖励，可选择 5 的现金或运营加成。
 - II 期资产交易以八季为周期。先支付 2 开展尽调，确认估值 23–31 之外还需 0、4、8 或 12 的整合成本。收购增加一个团队。许可引进不含团队。可选首付 8、上市付 6、销售分成 18%，或协商首付 3、上市付 13、销售分成 22%。过桥融资和许可分成叠加。
+
+## Harbour ferry · 港湾渡轮
+
+Complete two votes and launch a product to unlock the offer in **Deals**. The inherited Patent cliff product counts. The deposit is booked to Other costs at signature. Fulfilment uses actual shipments divided by all orders for the current quarter. Campaign-wide reliability is a separate metric.
+
+| One bid per era / 每时代一次 | Deposit / 保证金 | Requirement in each of three quarters / 连续三季目标 | Funding / 资助 |
+| --- | ---: | --- | ---: |
+| Coastal / 沿岸 | $2M | At least 90% and 1k shipped / 供货率至少 90%，实际发货至少 1 千份 | $6M |
+| Island / 海岛 | $4M | 100% and at least one broad product shipped / 供货率 100%，且有普惠产品实际发货 | $12M |
+
+The signing quarter counts as the first. One missed target or closing the era early ends the contract without payment. All three successful closes earn a single funding payment at the third close. This includes the deposit and is excluded from the four-quarter operating goal. Review the sales forecast again after changing a plan or reserving capacity.
+
+完成两次表决并有产品上市，即可到交易中投标，专利悬崖的继承产品也计入。签约当季开始，按各季实际发货量与全部订单量之比判定。任一季失约或时代提前结束，将损失保证金，且不能再次投标。三季达标后一次性收到含保证金的资助，该款不计入四季经营目标。
+
+## Compare moves · 经营推演
+
+Open the quarter date or Boardroom. The baseline is cash after closing without a further purchase. Each alternative assumes only that move, then the same close. It includes the impact on demand, supply, royalties and any qualifying ferry payment. Forecasts expose no future trial results. Selecting an alternative opens the regular decision page for review.
+
+点日期或董事会进入经营推演。基准为不再追加决策时的季末现金。每项方案只模拟执行该项后立即结算，包括需求、供货、分成及当季可能获得的渡轮资助。点击方案只会打开相应操作页面，不会自动扣款。
 
 ## Upgrade tree · 科技树
 

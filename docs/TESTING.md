@@ -1,9 +1,9 @@
 # Verification · 测试记录
 
-**Pharma Foundry 1.2 · 25 December 2026**  
+**Pharma Foundry 1.3 · 25 December 2026**  
 Reproduce from the repository root with Node.js 24.24.0 and Playwright 1.62.1. The browser runs used headless Chromium 143.0.7499.0 on Linux, local game files and disposable profiles.
 
-**百年药企 1.2 · 2026 年 12 月 25 日**  
+**百年药企 1.3 · 2026 年 12 月 25 日**  
 使用本地游戏文件及独立浏览器环境进行测试。可在项目根目录执行以下命令。
 
 ```sh
@@ -13,21 +13,40 @@ node tests/decisions.cjs
 node tests/storage.cjs
 node tests/story.cjs
 node tests/paths.cjs
+node tests/contract.cjs
+node tests/outlook.cjs
+node tests/illustrations.cjs
 npm install --no-save --package-lock=false playwright@1.62.1
 npx playwright install chromium
 node tests/browser.cjs
 node tests/release.cjs
 node tests/recheck.cjs
 node tests/story-ui.cjs
+node tests/premiere.cjs
 ```
 
 Set `CHROMIUM_PATH` to use an existing Chromium executable. Browser tests simulate storage failures only in their isolated contexts.
 
 ## Reproduce on GitHub Pages · 在线复测
 
-**[Open the verification page](https://dennis-nmlee.github.io/pharma-foundry/tests/live.html)**. Choose Desktop or Phone and run 22 checks. Change the viewport and repeat. The first 20 rows correspond to the original QA findings. The last two exercise the first vote, reload, and all nine finales. The page uses a temporary in-memory save, with a fresh Founder preview at the end. Its simulated button activations are complemented by the Playwright click and touch runs below.
+**[Open the verification page](https://dennis-nmlee.github.io/pharma-foundry/tests/live.html)**. Choose Desktop or Phone and run 26 checks. Change the viewport and repeat. The first 20 rows correspond to the original QA findings. The last six exercise voting and reload, nine finales, the prologue and automatic follow-up, cash comparisons, both ferry bids, and decoding the illustration archive. The page uses a temporary in-memory save, with a fresh Founder preview at the end. Its simulated button activations are complemented by the Playwright click and touch runs below.
 
-**[打开在线复测页](https://dennis-nmlee.github.io/pharma-foundry/tests/live.html)**，选择桌面或手机，运行 22 项检查。前 20 项对应原先问题，后两项检查剧情表决、重载及九个结局。测试只用临时内存存档。切换尺寸即可重测。
+**[打开在线复测页](https://dennis-nmlee.github.io/pharma-foundry/tests/live.html)**，选择桌面或手机，运行 26 项检查。前 20 项对应原先问题，后六项检查剧情投票、重载、九种结局、序幕及自动表决、经营推演、两类渡轮合同及原画馆。测试只用临时内存存档。切换尺寸即可重测。
+
+## Version 1.3 · 新增验证
+
+The default entry test opens the full title sequence, switches languages on all three scenes, casts a vote, verifies the next file opens in Q3, and checks that replay, comparison and browsing leave the campaign intact. The business and late-game fixture tests use the direct campus link with `?campus=1` to skip the opening and keep the board on manual prompts. The public tester uses the same game with temporary storage.
+
+| Test | Scope |
+| --- | --- |
+| [Opening](../tests/premiere.cjs) | English desktop and Chinese touch. Scene controls, automatic vote, saved campaign, gallery paging and zoom. |
+| [Illustrations](../tests/illustrations.cjs) | 6 full views, 12 narrative scenes, 36 cases, 72 consequences, 80 company scenes, 3 charters and 9 endings. 218 non-overlapping picture regions in 22 local WebP files. The old campus is excluded. |
+| [Contracts](../tests/contract.cjs) | 9 tests covering eligibility, both deposits, each delivery target, early closure, payment and invalid saves. |
+| [Outlook](../tests/outlook.cjs) | 1,866 alternative moves checked against actual quarter closes. |
+
+The opening uses a sequence of illustrated scenes with timed transitions. Portrait and landscape layouts use different crops. The art review compared 16 × 16 average RGB samples across all 23,653 picture pairs. All signatures differed. This is a duplicate check, not an assessment of artistic merit.
+
+默认入口测试覆盖桌面英文与移动端中文，验证序幕、语言切换、第二次自动表决、原画馆与存档。22 个本地 WebP 文件内共 218 幅新插画，旧园区底图未计入。渡轮验证覆盖签约、履约与失约，推演验证将 1,866 次预测与实际季末结算对照。
 
 ## Release checks · 版本验证
 
