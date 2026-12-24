@@ -58,13 +58,10 @@ async function profile(browser, width, height, mobile = false) {
   let previousTouch
   async function click(css) {
     const target = (await scope()).locator(css + ':visible').first()
-    if (mobile) {
-      // A deliberate second purchase or turn falls outside the accidental double-tap window.
-      // Rapid input is exercised separately in the release regression tests.
-      if (previousTouch === css && css.startsWith('[data-act=')) await page.waitForTimeout(240)
-      await target.tap()
-      previousTouch = css
-    }
+    // Keep deliberate purchases outside the double-activation window on either device.
+    if (previousTouch === css && css.startsWith('[data-act=')) await page.waitForTimeout(css.includes('next')?280:390)
+    previousTouch = css
+    if (mobile) await target.tap()
     else await target.click()
     clicks++
     exercised.add(css.replace(/:[^"]+"/, ':*"'))
@@ -177,7 +174,7 @@ async function walk(browser,width,height,mobile) {
     assert.equal(await page.locator('dialog[open]').count(), 0)
   }
   for(const lang of ['en','zh']) {
-    for (const panel of ['discovery','pipeline','operations','tech','deals','board','events','collection','help','settings','modes']) {
+    for (const panel of ['discovery','pipeline','operations','tech','deals','board','events','collection','help','settings','modes','story']) {
       await open(panel)
       await layout(lang+' '+panel)
       await close()

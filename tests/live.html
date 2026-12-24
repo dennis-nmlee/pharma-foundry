@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release checks · Pharma Foundry</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="live.css?v=1.2">
+<script defer src="../cases.js?v=1.2"></script>
+<script defer src="../story.js?v=1.2"></script>
+<script defer src="../engine.js?v=1.2"></script>
+<script defer src="../storage.js?v=1.2"></script>
+<script defer src="checks.js?v=1.2"></script>
+<script defer src="live.js?v=1.2"></script>
+</head>
+<body>
+<header><a href="../"><img src="../assets/mark.svg" width="26" height="26" alt=""> PHARMA FOUNDRY</a><span>RELEASE 1.2</span></header>
+<main>
+ <h1>Release checks</h1>
+ <p>Replay 20 reported issues and test the first story vote and all nine endings using disposable saves. Your campaign stays separate.</p>
+ <form id="controls">
+   <fieldset>
+    <legend>Game viewport</legend>
+    <label><input type="radio" name="profile" value="desktop" checked> Desktop <span>1366 × 820</span></label>
+    <label><input type="radio" name="profile" value="phone"> Phone <span>390 × 844</span></label>
+   </fieldset>
+   <button id="run" type="submit">Run 22 checks</button>
+ </form>
+ <section class="work">
+  <div class="results">
+   <div class="status"><h2>Results</h2><strong id="tally" aria-live="polite">Ready</strong></div>
+   <progress id="progress" max="22" value="0" aria-label="Checks completed"></progress>
+   <div id="both" aria-live="polite">Choose a size, then run the checks.</div>
+   <ol id="records"></ol>
+  </div>
+  <aside>
+   <div class="status"><h2>Game preview</h2><span id="target"></span></div>
+   <div id="screen"><iframe id="frame" title="Isolated Pharma Foundry test run" inert tabindex="-1"></iframe><div id="empty">The test run will appear here.</div></div>
+   <p id="step">Each check loads a known campaign state. The final preview returns to a fresh company.</p>
+   <details><summary>What this measures</summary><p>These checks use the published engine and simulated actions in an embedded game. Phone mode sets the available screen size. A physical device is still needed to assess touch accuracy and browser-specific behavior.</p></details>
+  </aside>
+ </section>
+ <noscript>JavaScript must be enabled for these checks.</noscript>
+</main>
+</body>
+</html>

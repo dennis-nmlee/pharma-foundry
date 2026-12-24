@@ -9,7 +9,12 @@ const entry = pathToFileURL(require.resolve('../index.html')).href
 const slot = 'pf.v1'
 const errors = []
 const game = async p => p.evaluate(key => JSON.parse(localStorage.getItem(key)).game, slot)
-const click = (p,selector) => p.locator(selector).click()
+const lastClick = new WeakMap()
+const click = async (p,selector) => {
+  if(lastClick.get(p)===selector&&selector.includes('data-act')) await p.waitForTimeout(selector.includes('next')?280:390)
+  lastClick.set(p,selector)
+  await p.locator(selector).click()
+}
 const next = '.turn [data-act="next"]'
 const close = 'dialog [data-ui="close"]'
 const accept = 'dialog [data-ui="confirm"]'
@@ -152,8 +157,12 @@ async function main(){
       assert.equal(await p.locator('dialog dl dd').first().textContent(),'220')
     })
     await check('Double-clicks advance or hire once. Keyboard focus returns after changing a setting',async p=>{
-      await p.locator(next).dblclick()
+      const r=await p.locator(next).boundingBox()
+      for(let i=0;i<3;i++) await p.mouse.click(r.x+r.width/2,r.y+r.height/2)
       assert.equal((await game(p)).quarter,2)
+      await p.waitForTimeout(260)
+      await p.locator(next).dblclick()
+      assert.equal((await game(p)).quarter,3)
       await click(p,'.navitem.board')
       await p.locator('[data-act=hire]').dblclick()
       assert.equal((await game(p)).teams,3)

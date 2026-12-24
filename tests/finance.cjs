@@ -31,7 +31,8 @@ function reference(s) {
       const ramp = s.tech[11] || age >= 2 ? 100 : age === 1 ? 80 : 60
       const exclusivity = age < 16 ? 100 : age < 20 ? 55 : 30
       const modifier = s.market?.a === p.area && s.market.until > s.quarter + offset ? s.market.n : 0
-      const base = p.demand + modifier + (p.formula ? 2 : 0) + (p.expand ? 4 : 0)
+      const access = s.minutes?.votes.filter(([id,choice])=>require('../cases.js')[id].options[choice][2]==='access').length||0
+      const base = p.demand + (p.access===0&&access>=2?1:0) + modifier + (p.formula ? 2 : 0) + (p.expand ? 4 : 0)
       return Math.max(1, Math.floor((base * percent * ramp * exclusivity + 500000) / 1000000))
     }
     const demand = orders(0)
@@ -93,7 +94,7 @@ function audit(seeds, engine = F, policy = choose) {
   }
   return {campaigns, closes, differences, ...results}
 }
-module.exports = {audit}
+module.exports = {audit,reference}
 
 function preview(s) {
   const before = structuredClone(s)
