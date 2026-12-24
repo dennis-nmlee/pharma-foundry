@@ -26,6 +26,27 @@ Tap the campus date to preview the current close. The balance includes committed
 
 点击园区日期可预览结算现金，包括已投入的费用、固定开支、销售、生产成本及分成。预览不会改变研究结果或随机序列。若预计结算现金为负，系统会要求再次确认。可先查看科研资助、过桥融资或动态奖励。现金刚好为零仍可继续经营。
 
+## The 17th Stop · 第十七站
+
+The gold campus file and **Boardroom** open the same story. The opening vote is available immediately. One more file opens every two quarters. First approval, first launch and first patent expiry each bring the schedule forward by one file. A third launch opens every remaining file. A Patent cliff start credits the inherited approval and launch. You can defer any vote without missing it during the era.
+
+Each vote puts one decision in the signed minutes. Your seed and earlier votes select one of three cases per slot. Replaying a campaign and changing a decision can bring a different file to your desk. Reading and voting do not use a study roll or close a quarter. Costs are posted to Other costs when you commit.
+
+点击园区的金色档案或从董事会进入剧情。开局即可表决，此后每两季新增一份。首次获批、首次上市、首次专利到期，各提前解锁一份。第三款产品上市后，剩余档案全部开放。专利悬崖会计入接手产品的获批及上市记录。本时代结束前可随时补办。
+
+每份纪要保留当季的投票。初始种子及既往决策决定每个节点的三个议题中出现哪一个。阅读及表决不影响研究随机数，也不消耗季度。收费选项立即计入其他成本。
+
+| Second vote in each category / 每项累计第二票 | One-time change / 一次性变化 |
+| --- | --- |
+| Trust · 公信力 | +3 quality up to 100 / 质量 +3，最高 100 |
+| Access · 可及性 | Each broad plan gains 1k potential demand before ramp and patent effects / 每款普惠产品增加 1 千潜在需求，再计上市及专利系数 |
+| Supply · 供应 | +2k plant capacity, with normal recurring overhead / 产能增加 2 千，照常计入固定开支 |
+| Control · 自主权 | $5M funding, excluded from sustainable cash flow / 获得 5 百万融资，不计入可持续现金流 |
+
+After 12 votes and at least one launch, sign one of three charters. The charter is binding. The game checks the conditions at the successful close. An audit office needs four Trust votes and quality of 92. A winter service needs four Access and four Supply votes. Employee ownership needs four Control votes and no bridge financing. Missing a condition gives a different outcome for that charter. Finishing unsigned or running out of cash before or after launch accounts for the other three endings.
+
+完成 12 次投票且至少有一款产品上市，即可选择三项决议之一，签署后无法更改。胜利结算时，独立审计室需要公信力至少 4 票且质量至少 92，冬季渡轮需要可及性和供应各至少 4 票，员工持股需要自主权至少 4 票且未使用过桥融资。未达条件会触发该项决议的另一结局。未签署就获胜、上市前破产和上市后破产另有三个结局。
+
 ## Development · 研发
 
 All costs below use millions of fictional dollars. A quarter is one turn. Time stops between turns. New leads cost $4M, $6M or $8M by rarity. The discovery pool refreshes every six quarters and replaces a selected card immediately. Keep up to five unfinished projects. Stopping one permanently frees its slot and any assigned team. Sunk costs remain spent.
