@@ -42,6 +42,33 @@ const PFStorage = (() => {
       [0, .18, .22].includes(p.royalty) && [0, 6, 13].includes(p.milestone)
   }
 
+  function validFerry(s) {
+    if (!Object.hasOwn(s, 'ferry')) return true
+    const f = s.ferry
+    if (!record(f) || !integer(f.bid, 0, 1) || !integer(f.start, 1, s.quarter) ||
+        !integer(f.done, 0, 3) || !s.launches || !s.minutes || s.minutes.votes.length < 2 ||
+        f.start < s.minutes.votes[1][2]) return false
+    const elapsed = s.quarter - f.start
+    if (!s.projects.some(p => p.stage >= 6 && p.age >= elapsed)) return false
+    // History retains only the last 120 closes. Reconcile any visible deposit
+    // and payout with the recorded ledger, including the signing quarter.
+    const row = q => q === s.quarter ? s.books : s.history.at(q - s.quarter)
+    if (elapsed <= 120 && !(row(f.start)?.other >= (f.bid ? 4 : 2))) return false
+    for (let i = 0; i < f.done; i++) {
+      const q = f.start + i
+      if (q >= s.quarter) return false
+      if (s.quarter - q < 120 && !(row(q)?.reach >= (q===1 ? 0 : row(q-1)?.reach) + 1000)) return false
+    }
+    switch (f.status) {
+      case 'active': return f.done < 3 && elapsed === f.done && s.status === 'playing'
+      case 'paid': return f.done === 3 && elapsed >= 3 &&
+        (elapsed > 122 || row(f.start+2)?.finance >= (f.bid ? 12 : 6))
+      case 'failed': return f.done < 3 && (elapsed > f.done ||
+        (f.done > 0 && elapsed === f.done && s.status !== 'playing'))
+      default: return false
+    }
+  }
+
   function validGame(s) {
     if (!record(s) || !['founder', 'rescue', 'cliff', 'daily'].includes(s.mode) ||
         !['playing', 'won', 'lost'].includes(s.status) || !money(s.cash) ||
@@ -74,7 +101,7 @@ const PFStorage = (() => {
       if (!validProject(p) || ids.has(p.id) || !integer(Number(p.id.slice(3)), 101, s.serial - 1)) return false
       ids.add(p.id)
     }
-    return story.valid(s) && s.leads.every((p, i) => p.area === i && p.stage === 0 && p.job === null) &&
+    return story.valid(s) && validFerry(s) && s.leads.every((p, i) => p.area === i && p.stage === 0 && p.job === null) &&
       s.projects.filter(p => p.job && p.job.kind !== 'stock').length <= s.teams &&
       s.projects.filter(p => p.job?.kind === 'stock').length * 4 <= s.capacity
   }
@@ -86,6 +113,7 @@ const PFStorage = (() => {
       if (['en', 'zh'].includes(input.lang)) out.lang = input.lang
       if (bool(input.sound)) out.sound = input.sound
       if (bool(input.motion)) out.motion = input.motion
+      if (bool(input.following)) out.following = input.following
       if (integer(input.legacy, 0, 5)) out.legacy = input.legacy
       if (integer(input.best)) out.best = input.best
     }
