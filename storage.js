@@ -1,6 +1,7 @@
 /* One browser-local campaign. No view or action is computed from an unchecked save. */
 'use strict'
 const PFStorage = (() => {
+  const story = typeof module!=='undefined' && module.exports ? require('./story.js') : PFStory
   const key = 'pf.v1'
   const record = x => x !== null && typeof x === 'object' && !Array.isArray(x)
   const bool = x => typeof x === 'boolean'
@@ -73,7 +74,7 @@ const PFStorage = (() => {
       if (!validProject(p) || ids.has(p.id) || !integer(Number(p.id.slice(3)), 101, s.serial - 1)) return false
       ids.add(p.id)
     }
-    return s.leads.every((p, i) => p.area === i && p.stage === 0 && p.job === null) &&
+    return story.valid(s) && s.leads.every((p, i) => p.area === i && p.stage === 0 && p.job === null) &&
       s.projects.filter(p => p.job && p.job.kind !== 'stock').length <= s.teams &&
       s.projects.filter(p => p.job?.kind === 'stock').length * 4 <= s.capacity
   }

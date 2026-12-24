@@ -4,7 +4,17 @@ const $ = id=>document.getElementById(id)
 const app=$('app'), drawer=$('drawer'), notice=$('notice')
 const names=['founder','rescue','cliff','daily']
 const randomSeed=()=>Math.floor(Math.random()*4294967294)+1
-const store=PFStorage.open()
+// The public regression page uses a separate memory-only store, even on a direct test URL.
+const testView=new URLSearchParams(location.search).get('qa')==='1'
+function campaignStore(){
+ if(!testView)return PFStorage.open()
+ let memory=null
+ const temp={getItem:()=>memory,setItem:(_,s)=>{memory=s}}
+ let device=temp
+ try{ if(self!==parent && parent.location.origin===location.origin && parent.pfCheckStore)device=parent.pfCheckStore }catch{}
+ return PFStorage.open(device)
+}
+const store=campaignStore()
 let prefs={lang:navigator.language.startsWith('zh')?'zh':'en',sound:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,legacy:0,best:0}
 let game=store.data?.game||F.newGame('founder',randomSeed()), v, panel='', pending, toastTimer, audio, lastFocus
 if(store.data){
@@ -33,7 +43,7 @@ const signed=x=>(x>0?'+':'')+money(x)
 const date=q=>t('Year '+Math.ceil(q/4),'第 '+Math.ceil(q/4)+' 年')+' · Q'+((q-1)%4+1)
 const scene=mode=>({founder:t('Founder','创始人'),rescue:t('Turnaround','绝境重生'),cliff:t('Patent cliff','专利悬崖'),daily:t('Daily challenge','每日挑战')})[mode]
 const title=k=>({
- home:t('Campus','园区'),pipeline:t('Pipeline','管线'),discovery:t('Discovery','发现'),tech:t('Upgrades','科技'),operations:t('Production','生产'),deals:t('Deals','交易'),board:t('Boardroom','董事会'),events:t('News','动态'),collection:t('Milestones','成就'),help:t('How to play','玩法指南'),settings:t('Settings','设置'),modes:t('New game','新游戏'),report:t('Quarter preview','季度预览'),summary:t('Era report','时代总结'),confirm:t('Confirm decision','确认决策')
+ story:t('The 17th Stop','第十七站'),receipt:t('Board minutes','董事会纪要'),home:t('Campus','园区'),pipeline:t('Pipeline','管线'),discovery:t('Discovery','发现'),tech:t('Upgrades','科技'),operations:t('Production','生产'),deals:t('Deals','交易'),board:t('Boardroom','董事会'),events:t('News','动态'),collection:t('Milestones','成就'),help:t('How to play','玩法指南'),settings:t('Settings','设置'),modes:t('New game','新游戏'),report:t('Quarter preview','季度预览'),summary:t('Era report','时代总结'),confirm:t('Confirm decision','确认决策')
 })[k]||''
 const btn=(kind,target,html,cls='',label='',extra='')=>`<button type="button" data-${kind}="${esc(target)}" class="${cls}" ${label?`aria-label="${esc(label)}" title="${esc(label)}"`:''} ${extra}>${html}</button>`
 const open=(...a)=>btn('open',...a), ui=(...a)=>btn('ui',...a)
@@ -78,6 +88,91 @@ function nav(){
 function pin(k,img,name,sub){
  return open(k,`<b>${icon(img,20)}</b><span>${name}<small>${sub}</small></span><em></em>`,'pin '+k)
 }
+// The board file is always available from campus. Opening or reading it never spends cash.
+const S=PFStory
+const trPair=pair=>t(pair[0],pair[1])
+const axisName=axis=>trPair(S.names[S.axes.indexOf(axis)])
+function storyTab(){
+ const {n,ready,ballot,choice}=S.view(game)
+ const active=ready||ballot
+ const label=game.status!=='playing'?t('Ending','结局'):ballot?t('Final vote','最终表决'):choice!==null?t('Charter','决议'):n===0?t('Open story','开启剧情'):ready?t('Vote','表决'):t('Story','剧情')
+ const progress=n===0?t('The 17th Stop','第十七站'):n+' / 12'
+ return open('story','<b>17</b><span>'+label+'<small>'+progress+'</small></span>'+icon('right',15),'case-tab'+(active?' ready':''),title('story')+' · '+label+' · '+progress)
+}
+function storyBonus(axis){
+ return {trust:t('Quality +3, up to 100','质量 +3，上限 100'),
+  supply:t('Capacity +2k, overhead rises by about $0.1M/Q','产能 +2 千，季度固定开支约增加 $0.1M'),
+  access:t('Broad plans gain 1k potential orders per product','普惠方案每款产品潜在需求 +1 千'),
+  control:t('One-time $5M funding','一次性融资 $5M')}[axis]
+}
+function recordBook(x){
+ const list=x.votes.map(([id,c,q],i)=>{
+  const a=S.cases[id], o=a.options[c]
+  return '<details class="minute"><summary>'+esc(date(q))+' · '+esc(trPair(a.title))+'</summary><p>'+esc(trPair(S.beats[i]))+'</p><p>'+esc(trPair(a.scene))+'</p><p><b>'+esc(trPair(o))+' · '+axisName(o[2])+' +1'+(o[3]?' · −'+money(o[3]):'')+'</b></p><p>'+esc(trPair(a.aftermath[c]))+'</p></details>'
+ }).reverse().join('')
+ return '<div class="mandate-counts">'+S.axes.map((a,i)=>'<span class="axis ax'+i+'">'+axisName(a)+' <b>'+x.counts[a]+'</b></span>').join('')+'</div>'+
+ '<details class="file-guide"><summary>'+t('How your votes change the company','表决如何影响公司')+'</summary><p>'+t('Your second vote in each category unlocks a one-time benefit. Later votes shape the final charter. A new file opens every two quarters. Approvals, launches and patent expiry bring files forward. You can catch up at any time before the era ends.','每项累计两票即可获得一次加成。此后的票数影响最终决议。每两季开放一份新档案，获批、上市及专利到期可提前解锁。在时代结束前均可补办。')+'</p>'+
+ S.axes.map(a=>'<p><b>'+axisName(a)+'</b> · '+storyBonus(a)+(x.counts[a]>=2?' ✓':'')+'</p>').join('')+
+ '<p>'+t('After 12 votes and a launch, sign a charter. Your financial result, votes and operating record decide which of nine endings you see.','完成 12 次表决并有产品上市后即可签署决议。财务表现、票数和经营记录共同决定九个结局之一。')+'</p></details>'+
+ (list?'<h3>'+t('Signed minutes','已签纪要')+' · '+x.n+'/12</h3>'+list:'')
+}
+function faceFile(kicker,name,copy){
+ return '<section class="file-cover"><small>'+esc(kicker)+'</small><h3>'+esc(name)+'</h3><p>'+esc(copy)+'</p></section>'
+}
+function finale(){
+ const e=S.ending(game)
+ if(e===null)return ''
+ const x=S.view(game),end=S.endings[e]
+ const why=[
+  t('Cash exhausted before launch','上市前资金耗尽'),t('Cash exhausted with a marketed product','已有产品上市，资金耗尽'),t('Era complete without a charter','时代已完成，未签署决议'),
+  t('Trust ≥4 and quality ≥92','公信力 ≥4，质量 ≥92'),t('Trust below 4 or quality below 92','公信力不足 4 或质量低于 92'),
+  t('Access and Supply both ≥4','可及性和供应均 ≥4'),t('Access or Supply below 4','可及性或供应不足 4'),
+  t('Control ≥4 without bridge funding','自主权 ≥4 且未用过桥融资'),t('Control below 4 or bridge funding taken','自主权不足 4 或已用过桥融资')][e]
+ return '<div data-ending="'+e+'">'+faceFile(t('ENDING ','结局 ')+(e+1)+' / 9',trPair(end[0]),trPair(end[1]))+
+ '<p class="verdict">'+(x.choice!==null?trPair(S.mandates[x.choice][0])+' · ':'')+why+'</p></div>'
+}
+function filePanel(receipt=false){
+ const x=S.view(game)
+ if(v.status!=='playing')return finale()+recordBook(x)+open('summary',title('summary')+icon('right'),'row')
+ let html=''
+ if(receipt&&x.n){
+  const [id,c]=x.votes.at(-1), card=S.cases[id], a=card.options[c],axis=a[2]
+  html=faceFile(t('MINUTES SIGNED','纪要已签')+' · '+x.n+' / 12',trPair(a),trPair(card.aftermath[c]))+
+   '<p class="vote-note">'+axisName(axis)+' +1'+(a[3]?' · −'+money(a[3]):'')+(x.counts[axis]===2?' · '+storyBonus(axis):'')+'</p>'
+  if(x.ready||x.ballot)return html+open('story',t('Read the next file','阅读下一份档案')+icon('arrow'),'next')+ui('closeStory',t('Back to campus','返回园区'),'row')+recordBook(x)
+ }
+ if(x.ready){
+  const card=S.cases[x.id], ch=Math.floor(x.n/2)
+  html+=faceFile(t('CHAPTER ','第 ')+(ch+1)+t(' / 6   ·   VOTE ',' 章 / 6   ·   表决 ')+(x.n+1)+' / 12',trPair(S.chapters[ch]),trPair(S.beats[x.n]))
+  html+='<article class="dispatch"><small>'+t('ON THE AGENDA','董事会议题')+'   /   '+String(x.id+1).padStart(2,'0')+'</small><h3>'+esc(trPair(card.title))+'</h3><p>'+esc(trPair(card.scene))+'</p>'+
+  card.options.map((o,c)=>{
+   const [,,axis,fee]=o
+   const effect=x.counts[axis]===1?' · '+storyBonus(axis):''
+   return btn('vote',x.id+'-'+c,'<span><strong>'+esc(trPair(o))+'</strong><small>'+axisName(axis)+' +1'+effect+(fee>game.cash?t(' · Insufficient cash',' · 现金不足'):'')+'</small></span><b>'+(fee?'−'+money(fee):t('Free','免费'))+icon('right',16)+'</b>','row choice','', 'data-fee="'+fee+'"'+(fee>game.cash?' disabled':''))
+  }).join('')+'</article>'
+ }else if(x.ballot){
+  html+=faceFile(t('BOARD RESOLUTION','董事会最终决议'),t('Who signs for the rain?','下雨的时候，谁签收？'),t('The last ferry is ready. Choose a binding charter. It takes effect at a successful era close. Running out of cash will override the charter.','末班渡轮即将出发。请选择一项不可撤销的决议，在时代成功结束时生效。资金耗尽则按破产结局处理。'))
+  html+='<p class="intro">'+t('Quality ','质量 ')+v.quality+' · '+(game.bridge?t('Bridge funding used','已用过桥融资'):t('No bridge funding','未用过桥融资'))+'</p>'
+  html+=S.mandates.map((m,i)=>btn('charter',i,'<span><strong>'+trPair(m[0])+'</strong><small>'+trPair(m[1])+'</small></span>'+icon('right'),'row choice')).join('')
+ }else if(x.choice!==null){
+  const m=S.mandates[x.choice]
+  html+=faceFile(t('CHARTER SIGNED','决议已签署'),trPair(m[0]),trPair(m[1]))+intro(t('Complete the seven era goals to see the outcome.','完成七项时代目标即可见证结局。'))+open('board',title('board')+icon('right'),'row')
+ }else{
+  const next=x.n===12?t('Launch a product to open the final vote.','上市一款产品，即可开启最终表决。'):t('Next file by ','下份档案最迟于 ')+date(x.due)+t('. Keep running your company.',' 开放。请继续经营公司。')
+  if(!receipt){const [id,c]=x.votes.at(-1);html+=faceFile(t('LAST DECISION','上次决策'),trPair(S.cases[id].title),trPair(S.cases[id].aftermath[c]))}
+  html+=intro(next)+ui('closeStory',t('Back to campus','返回园区')+icon('arrow'),'next')
+ }
+ return html+recordBook(x)
+}
+function cast(id,c){
+ if(!canChange()||!F.vote(game,id,c))return
+ commit();show('receipt')
+}
+function signCharter(c){
+ if(!canChange()||!F.sign(game,c))return
+ commit();show('story')
+}
+
 function brief(){
  if(v.status!=='playing')return ''
  const offer=v.sections.events.find(c=>c.actions.length)
@@ -97,7 +192,7 @@ function map(){
  ${pin('discovery','discovery',t('Discovery Lab','发现实验室'),t('Research','研究'))}
  ${pin('pipeline','lab',t('Headquarters','总部'),t(p.length+' in development','研发中 '+p.length))}
  ${pin('operations','operations',t('Production','生产中心'),t(v.capacity+'k capacity','产能 '+v.capacity+' 千'))}
- ${brief()}
+ ${storyTab()}${brief()}
  </section>`
 }
 function rarity(n){
@@ -201,12 +296,13 @@ function settings(){
  ['sound','motion'].map(k=>ui(k,(k==='sound'?t('Sound effects','音效'):t('Animation','动画'))+'<b>'+ (prefs[k]?t('On','开'):t('Off','关'))+'</b>','row','',`aria-pressed="${prefs[k]}"`)).join('')+
  open('help',title('help')+icon('right'),'row')+open('modes',title('modes')+icon('right'),'row')+
  ui('reset',t('Reset all progress','重置全部进度')+icon('right'),'row danger')+
- (store.status==='ok'?intro(t('Saved automatically on this device after every move. Keep one game tab open.','每步操作后自动保存在本机，请仅打开一个游戏标签页。')):'')+disclaimer()
+ (store.status==='ok'?intro(testView?t('Test preview. Progress stays in memory only.','测试预览，进度仅保留在内存中。'):t('Saved automatically on this device after every move. Keep one game tab open.','每步操作后自动保存在本机，请仅打开一个游戏标签页。')):'')+disclaimer()
 }
 function disclaimer(){return '<p class="fine">'+t('Fictional game. Timelines, probabilities and finances are simplified for play. No industry benchmarks, treatment advice or investment guidance.','纯属虚构。时间、概率和财务数据均为简化游戏设定，不代表行业基准，也不构成医疗或投资建议。')+'</p>'}
 function help(){
  const items=[
  [t('Your first three moves','前三步'),t('Choose a compound. Fund a study. Select the date to preview closing cash. Press Next quarter to resolve work across the campus. Time stops between turns.','选择候选化合物，资助研究，点日期预览期末现金，再点“下一季”结算整个园区的工作。回合之间时间暂停。')],
+ [t('The 17th Stop','第十七站'),t('Open the gold file on campus. Your votes change the business and decide which case comes next. Resolve 12 cases and bring a product to market to sign a charter before winning. You can keep playing while a file waits.','点击园区金色档案。每票会影响经营及后续议题。完成 12 次表决并有产品上市后，在胜利前签署决议。等待新档案期间可继续经营。')],
  [t('Evidence and safety','证据与安全'),t('Each study uses one team. Extended studies cost more time and cash but build stronger evidence. After a setback, try again or stop and shift resources. Four successful stages and independent review are mandatory.','每项研究占用一个团队。扩展研究耗时更长、成本更高，但能积累更多证据。遇挫可以重试或终止项目。必须通过四个研究阶段和独立审评。')],
  [t('Cash runway','现金与运营'),t('Costs are paid when you commit. Overhead is charged each quarter. $1M means one million in fictional funds. The board offers two one-time funding options. Negative cash at quarter close ends the game.','投入时立即扣款，每季结算固定成本。$1M 代表一百万虚拟资金。董事会提供两项一次性融资。季末现金为负即告失败。')],
  [t('Launch and access','上市与准入'),t('Choose coverage, train the launch team, set up distribution and build inventory. Demand normally ramps from 60% to 80% to 100% in the first three quarters. Wider access increases demand. Increase capacity before shortages damage your supply record. Reach counts coverage each quarter, including repeat coverage.','选择准入方案、培训团队、铺设渠道并准备库存。上市前三季的需求通常依次达到 60%、80%、100%。扩大覆盖会增加需求。短缺会降低累计供货率，应提前扩产。覆盖人次按季累计，包含重复覆盖。')],
@@ -219,9 +315,11 @@ function body(k){
  if(type==='p')return project(v.projects.find(p=>p.id===id))
  if(type==='lead')return card(v.sections.discovery.find(c=>c.id===id),'discovery')+intro(t('Success estimates the first study only. Demand is the potential market per quarter.','成功率仅指首次研究。需求是每季度潜在市场规模。'))+open('discovery',t('Compare all','对比全部')+icon('right'),'row')
  switch(k){
+ case 'story':return filePanel()
+ case 'receipt':return filePanel(true)
  case 'discovery':return intro(t('Compare first-study odds with potential demand. Start small, or back a bigger market.','权衡首次研究成功率和潜在市场需求。可以稳步起步，也可以挑战更大的市场。'))+grid(k)
  case 'pipeline':return intro(t('Select a programme to review evidence and decide its next step.','选择项目，审阅证据并决定下一步。'))+'<div class="grid pipe">'+v.projects.map(projectButton).join('')+open('discovery',icon('plus')+t('New discovery','发现新项目'),'empty')+'</div>'
- case 'board':return financial()+grid(k)
+ case 'board':return financial()+open('story',title('story')+' · '+S.view(game).n+'/12'+icon('right'),'row')+grid(k)
  case 'operations':return stats({[t('Inventory','库存')]:v.inventory+'k',[t('Supply reliability','累计供货率')]:v.supply+'%',[t('Quality','质量')]:v.quality+' / 100'})+grid(k)
  case 'events':return grid(k)+(v.log.length?'<h3>'+t('Company journal','企业日志')+'</h3><ol class="log">'+v.log.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ol>':intro(t('Research results, time-limited offers and market changes will appear here.','这里会显示研究结果、限时机会和市场变化。')))
  case 'collection':return stats({[t('Best score','最高分')]:prefs.best,[t('Era progress','时代进度')]:v.progress+'%',[t('Legacy','传承')]:prefs.legacy+'/5'})+grid(k)+card(v.sections.board.find(c=>c.id==='goals'),k)
@@ -229,8 +327,11 @@ function body(k){
  case 'settings':return settings()
  case 'help':return help()
  case 'modes':return modes()
- case 'summary':return `<div class="end"><i>${icon(v.status==='won'?'collection':'time',38)}</i><h2>${v.status==='won'?t('An enduring enterprise','基业长青'):t('Out of cash','资金耗尽')}</h2><p>${esc(v.ending)}</p>${stats({[t('Score','得分')]:v.score,[t('Reach','覆盖')]:fmt(v.reach),[t('Last quarter','最后结算季度')]:date(Math.max(1,v.quarter-1)),[t('Quarters completed','已完成季度')]:v.quarter-1})}${btn('start',v.status==='won'?'founder':v.mode,t(v.status==='won'?'Begin next era':'Try again',v.status==='won'?'开启新时代':'重新挑战')+icon('arrow'),'next','',v.status==='lost'?'data-retry="true"':'')}${open('modes',t('Choose a scenario','选择场景')+icon('right'),'row')}</div>`
- case 'confirm':return intro(pending.message)+(pending.loss?
+ case 'summary':return finale()+`<div class="end"><i>${icon(v.status==='won'?'collection':'time',38)}</i><h2>${v.status==='won'?t('An enduring enterprise','基业长青'):t('Out of cash','资金耗尽')}</h2><p>${esc(v.ending)}</p>${stats({[t('Score','得分')]:v.score,[t('Reach','覆盖')]:fmt(v.reach),[t('Last quarter','最后结算季度')]:date(Math.max(1,v.quarter-1)),[t('Quarters completed','已完成季度')]:v.quarter-1})}${btn('start',v.status==='won'?'founder':v.mode,t(v.status==='won'?'Begin next era':'Try again',v.status==='won'?'开启新时代':'重新挑战')+icon('arrow'),'next','',v.status==='lost'?'data-retry="true"':'')}${open('story',t('Review the board file','回顾董事会档案')+icon('right'),'row')}${open('modes',t('Choose a scenario','选择场景')+icon('right'),'row')}</div>`
+ case 'confirm':return intro(pending.message)+(pending.loss?.unsigned?
+   open('story',t('Return to the board file','返回董事会档案')+icon('right'),'next')+
+   ui('back',t('Cancel','取消'),'row')+ui('confirm',pending.label,'row'):
+   pending.loss?
    (pending.loss.offers?open('events',t('Review $5M offer in News','前往动态查看 $5M 奖励')+icon('right'),'next'):'')+
    (pending.loss.funding?open('board',t('Review funding in Boardroom','前往董事会查看融资')+icon('right'),pending.loss.offers?'row':'next'):'')+
    ui('back',t('Cancel','取消'),pending.loss.offers||pending.loss.funding?'row':'next')+ui('confirm',pending.label,'row danger'):
@@ -256,8 +357,8 @@ function show(k,keep=false){
  panel=k
  const p=k.startsWith('p:')?v.projects.find(p=>'p:'+p.id===k):null
  const label=p?p.id+' · '+p.name:k.startsWith('lead:')?title('discovery'):title(k)
- drawer.className=['board','pipeline','discovery','deals','operations','collection','tech'].includes(k)?'wide '+k:'compact'
- drawer.innerHTML=`<div class="sheet"><div class="sheet-head">${icon(p?'pipeline':k.startsWith('lead:')?'discovery':k,23)}<h2 id="dialog-title">${esc(label)}</h2><strong>${money(v.cash)}</strong>${ui('close',icon('close'),'square',t('Close','关闭'))}</div>
+ drawer.className=['story','receipt'].includes(k)?'story-sheet':['board','pipeline','discovery','deals','operations','collection','tech'].includes(k)?'wide '+k:'compact'
+ drawer.innerHTML=`<div class="sheet"><div class="sheet-head">${icon(p?'pipeline':k.startsWith('lead:')?'discovery':['story','receipt'].includes(k)?'report':k,23)}<h2 id="dialog-title">${esc(label)}</h2><strong>${money(v.cash)}</strong>${ui('close',icon('close'),'square',t('Close','关闭'))}</div>
  <div class="sheet-body">${storageMessage()?'<div class="save-alert" role="alert">'+esc(storageMessage())+'</div>':''}${body(k)}</div></div>`
  if(!drawer.open)drawer.showModal()
  drawer.scrollTop=pos
@@ -338,6 +439,14 @@ function act(id,confirmed=false){
     (offers?t(' News has a $5M offer.','动态中有一项 $5M 奖励。'):'')
    return confirmMove(msg,t('End quarter and accept loss','确认结算并结束经营'),()=>act(id,true),{funding,offers})
   }
+  // A projected victory is simulated on a private copy. Checking it cannot consume a live draw.
+  if(game.launches>=3&&game.minutes?.mandate===null){
+   const closing=JSON.parse(JSON.stringify(game))
+   if(F.act(closing,id)&&closing.status==='won'){
+    const msg=t('This quarter completes your era. Without a signed charter, the archive will stay sealed. You can still finish your votes.','本季结算后即完成时代。若不签署决议，档案将被封存。现在仍可完成剩余表决。')
+    return confirmMove(msg,t('Finish without signing','不签署，结束本时代'),()=>act(id,true),{unsigned:true})
+   }
+  }
  }
  if(!F.act(game,id))return
  close()
@@ -359,6 +468,11 @@ function act(id,confirmed=false){
    else if(game.event||!step)msg=v.log[0]
  }
  if(id.startsWith('launch:'))msg=t('Launched! 16 quarters of patent protection.','上市成功！享有 16 季专利保护。')
+ if(turn){
+  const file=S.view(game)
+  if(file.ballot)msg+=' · '+t('Final vote ready','可以最终表决')
+  else if(file.ready&&file.n&&v.quarter===file.due)msg+=' · '+t('New board file','新档案已送达')
+ }
  if(turn&&game.event&&!before.sections.events.find(c=>c.id==='event'))msg+=' · '+t('New offer in News','动态中有限时机会')
  if(!turn&&!id.startsWith('launch:')&&v.log[0]&&!game.event)msg=money(v.cash)+t(' remaining · ',' 余额 · ')+v.free+t(' teams free',' 个团队空闲')
  say(msg,win)
@@ -368,8 +482,10 @@ let lastPress
 function repeated(e,id){
  const now=e.timeStamp
  // Touch click counts can keep rising across deliberate taps on Chromium.
+ // Give purchases a longer guard than advancing time while a board panel is redrawn.
+ const interval=id.endsWith('|next')?235:350
  const twice=lastPress?.id===id&&(
-  e.pointerType==='touch'?now-lastPress.time<210:e.detail===2)
+  ((e.detail>0||e.pointerType==='touch')&&now-lastPress.time<interval)||(e.pointerType!=='touch'&&e.detail===2))
  lastPress={id,time:now}
  return twice
 }
@@ -386,6 +502,15 @@ document.addEventListener('click',e=>{
  say('')
  const d=b.dataset,k=d.ui
  if(d.open){lastPress=null;return show(d.open)}
+ if(d.vote!==undefined){
+  if(panel!=='story'||repeated(e,'vote'))return
+  return cast(...d.vote.split('-').map(Number))
+ }
+ if(d.charter!==undefined){
+  const c=Number(d.charter)
+  if(panel!=='story'||!S.view(game).ballot||!S.mandates[c])return
+  return confirmMove(trPair(S.mandates[c][1])+' '+t('Your charter cannot be changed.','签署后不可更改。'),t('Sign charter','签署决议')+' · '+trPair(S.mandates[c][0]),()=>signCharter(c))
+ }
  if(d.act){
   if(!repeated(e,panel+'|'+d.act))act(d.act)
   return
@@ -399,7 +524,7 @@ document.addEventListener('click',e=>{
   return
  }
  if(k==='reload')return confirmMove(t('Load the latest save? Unsaved moves in this tab will be lost.','载入最新存档？本页未保存的操作会丢失。'),t('Load latest save','载入最新进度'),()=>location.reload())
- if(k==='close')return close()
+ if(k==='close'||k==='closeStory')return close()
  if(k==='confirm')return pending.fn()
  if(k==='back')return show(pending.from)
  if(k==='reset')return confirmMove(t('Clear this campaign, all legacy bonuses and the best score on this device?','清除本机当前游戏、传承加成及最高分？'),t('Reset game','重置游戏'),()=>start('founder',true))

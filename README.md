@@ -8,7 +8,19 @@ Your first product will lose its patent. Can you get a second one ready before t
 
 ![Pharma Foundry campus and three opening research cards / 园区与初始候选项目](docs/campus.jpg)
 
-## Release 1.1 · 版本更新
+## 1.2 · The 17th Stop | 第十七站
+
+The old clinic network had sixteen delivery routes. Why does every yellow dispatch slip bear a handwritten 17?
+
+Tap the **gold 17** on campus. Follow the archivist through six chapters and cast 12 votes drawn from [36 historical parallels](docs/HISTORY.md). The votes affect your next agenda, cash, quality, demand and plant. With a product on sale, sign a charter and see which of nine endings your company earns. Votes cost no time. Every case has a free option, and the original business game remains playable throughout.
+
+旧诊所网络明明只有十六条配送线路，为什么每张黄色复写联上都写着“17”？
+
+点击园区的**金色 17 号档案**，跟随档案员走过六章故事。每局从 36 个有历史原型的议题中遇到 12 个。表决影响后续议题、现金、质量、需求和产能。有产品上市后签署最终决议，见证九种结局之一。表决不消耗季度，每次都有免费选项。原有经营玩法全程保留。
+
+[Run the live checks · 在线复测](https://dennis-nmlee.github.io/pharma-foundry/tests/live.html) · [Verification notes · 测试记录](docs/TESTING.md)
+
+## Cash and saves · 现金与存档
 
 **Tap the date** to preview closing cash. If a close would end the company, you can back out or review available funding first. After a loss, **Try again** repeats the same opening, including the original Daily challenge.
 
@@ -61,15 +73,19 @@ node tests/engine.cjs 150
 node tests/finance.cjs 150
 node tests/decisions.cjs
 node tests/storage.cjs
+node tests/story.cjs
+node tests/paths.cjs
 npm install --no-save --package-lock=false playwright@1.62.1
 npx playwright install chromium
 node tests/browser.cjs
 node tests/release.cjs
+node tests/recheck.cjs
+node tests/story-ui.cjs
 ```
 
-Set `CHROMIUM_PATH` to select a specific executable. The simulation is in `engine.js`, UI in `game.js`, save checks in `storage.js`, SVG art in `art.js`, responsive layout in `style.css`. GitHub Pages can serve the root of `main` directly. Use a relative URL for every asset.
+Set `CHROMIUM_PATH` to select a specific executable. Story text and logic are in `cases.js` and `story.js`. The simulation is in `engine.js`, UI in `game.js`, save checks in `storage.js`, SVG art in `art.js`, responsive layout in `style.css`. GitHub Pages can serve the root of `main` directly. Use a relative URL for every asset.
 
-如需指定浏览器路径，可设置 `CHROMIUM_PATH`。模拟引擎、界面、存档检查、矢量图形、响应式布局分别位于上述五个文件。GitHub Pages 可直接发布 `main` 根目录。所有资源均使用相对路径。
+如需指定浏览器路径，可设置 `CHROMIUM_PATH`。剧情与议题见 `story.js` 和 `cases.js`，其余文件依次处理模拟、界面、存档、矢量图形及布局。GitHub Pages 可直接发布 `main` 根目录。所有资源均使用相对路径。
 
 ## Scope and credits · 说明与署名
 

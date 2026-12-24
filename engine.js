@@ -2,6 +2,7 @@
    All numbers, names and outcomes are invented for the game. */
 const F = (() => {
   'use strict';
+  const story=typeof module!=='undefined' && module.exports ? require('./story.js') : PFStory;
   // Saves and views use $M. Add already-posted money as integer tenths.
   // Compute positive charges in thousandths, round half up, then apply the sign.
   const tenths = value => Math.round(value * 10);
@@ -175,7 +176,7 @@ const F = (() => {
     const m=s.market, trend=m && m.a===p.area && m.until>s.quarter+offset ? m.n : 0;
     const age=p.age+offset, ramp=fullRamp?1:[.6,.8,1][Math.min(2,age)];
     const generic=age<16?1:age<20?.55:.3;
-    return Math.max(1,Math.round((p.demand+(p.expand?4:0)+(p.formula?2:0)+trend)
+    return Math.max(1,Math.round((p.demand+(p.expand?4:0)+(p.formula?2:0)+trend+(s.minutes&&p.access===0&&story.tally(s.minutes.votes).access>=2?1:0))
       *[1,.78,.54][Math.max(0,p.access)]*ramp*generic));
   }
   // Only guaranteed changes enter the forecast. No trial or market draws.
@@ -493,6 +494,7 @@ const F = (() => {
     enabled.get(id)();
     return true;
   }
-  return {newGame,restoreExpertise,projectClose,act,view:(s,lang='en')=>build(s,lang,false),actions:s=>Array.from(build(s,'en',true).enabled.keys())};
+  return {vote:(s,id,c)=>story.choose(s,id,c,book,note), sign:(s,c)=>story.sign(s,c,note),
+          newGame,restoreExpertise,projectClose,act,view:(s,lang='en')=>build(s,lang,false),actions:s=>Array.from(build(s,'en',true).enabled.keys())};
 })();
 if(typeof module!=='undefined')module.exports=F;

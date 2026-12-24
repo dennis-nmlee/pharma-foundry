@@ -455,3 +455,63 @@ details p{padding:0 15px 15px}
  .land,.map:has(.bulletin) .land{background-size:131% 100%}
 }
 
+
+/* A yellow dispatch slip beside the live news bulletin. */
+.case-tab{position:absolute;right:2%;bottom:14px;gap:9px;min-height:48px;padding:6px 12px 6px 7px;color:#fff;background:#142940f7;border:1px solid #fff7;box-shadow:var(--shadow);border-radius:13px;text-align:left;font-size:14px;line-height:1.12}
+.case-tab b{display:grid;place-items:center;width:31px;height:33px;border-radius:5px 5px 9px 5px;background:#ffffff1c;border:1px solid #ffffff42;font:bold 20px Georgia,serif}
+.case-tab span{display:grid;gap:3px}
+.case-tab small{font-size:11px;font-weight:500}
+.case-tab.ready{background:linear-gradient(110deg,#ffce68,#ffe6a0);color:#302415}
+.case-tab.ready b{background:#fff4c8;border-color:#8b501e5c;transform:rotate(-5deg);box-shadow:2px 2px #bc843c8c}
+.case-tab:hover{filter:brightness(1.06)}
+.bulletin{max-width:calc(96% - 200px)}
+dialog.story-sheet{width:min(650px,95vw)}
+.file-cover{border-radius:16px;background:radial-gradient(ellipse at 102% 4%,#206561 0,transparent 62%),linear-gradient(120deg,#10213d,#173757);color:#f4f6fb;padding:21px;position:relative;overflow:hidden;isolation:isolate}
+.file-cover:after{content:'17';font:bold 156px/.9 Georgia,serif;color:#ffffff0a;position:absolute;top:-15px;right:-4px;z-index:-1;transform:rotate(-8deg)}
+.file-cover small,.dispatch>small{font-weight:700;font-size:11px;letter-spacing:1.65px;color:#ffdc85;display:block}
+.file-cover h3{font:600 clamp(24px,3vw,33px)/1.12 Georgia,'Songti SC',serif;letter-spacing:-.6px;margin:8px 0 11px}
+.file-cover p{font-size:15px;line-height:1.53;color:#edf9ff}
+.dispatch{border-top:4px solid #edb64f}
+.dispatch h3{font-size:21px;letter-spacing:-.4px;margin:4px 0}
+.dispatch>small{color:#856029}
+.dispatch p{font-size:15px;margin:3px 0 13px}
+.choice{font-size:15px;background:#f4f8fb;line-height:1.25}
+.dispatch .choice+.choice{margin-top:8px}
+.choice small{color:#456179}
+.choice:disabled{opacity:.65}
+.vote-note,.verdict{color:#155d54;background:#d7f4eb;border-radius:10px;padding:11px 14px;line-height:1.4;font-size:14px;font-weight:700}
+.verdict{margin-top:8px}
+.mandate-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.axis{padding:9px 5px;text-align:center;font-size:13px;border-radius:9px;background:#d4eee8;color:#115d55}
+.axis b{margin-left:3px;font-size:16px}
+.ax1{background:#dfeafc;color:#263e7f}
+.ax2{background:#e9e3fb;color:#56319c}
+.ax3{background:#fff0ce;color:#744810}
+.file-guide,.minute{padding:13px 15px;font-size:14px}
+.file-guide p,.minute p{margin-top:7px}
+@media(max-width:620px){
+ dialog.story-sheet{width:100%}
+ .case-tab{right:3%;bottom:9px;gap:6px;font-size:13px;padding:5px 8px 5px 6px;min-height:43px}
+ .case-tab b{font-size:17px;width:26px;height:29px}
+ .case-tab .i{display:none}
+ .case-tab small{font-size:10px}
+ .bulletin{max-width:calc(94% - 122px);padding:8px 5px;gap:4px}
+ .bulletin>.i:last-child{display:none}
+ .file-cover,.dispatch{padding:14px}
+ .dispatch .choice{padding:11px 10px}
+ .file-cover p,.dispatch p{font-size:14px}
+ .file-cover h3{margin:6px 0 9px}
+ .axis{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 1px;font-size:12px}
+ .axis b{margin-left:0}
+ .story-sheet .sheet-body{gap:11px}
+}
+@media(max-width:620px) and (max-height:635px){
+ .map:has(.case-tab){min-height:164px}
+ .map:has(.bulletin){min-height:184px}
+ .pin.operations,.pin.discovery{top:calc(42% + 41px)}
+ .case-tab{bottom:4px;min-height:37px;padding:4px 7px}
+ .case-tab b{display:none}
+ .case-tab small{font-size:9px}
+ .bulletin{max-width:calc(94% - 91px)}
+ .pin em{display:none}
+}
