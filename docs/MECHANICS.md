@@ -26,15 +26,24 @@ Tap the campus date to preview the current close. The balance includes committed
 
 点击园区日期可预览结算现金，包括已投入的费用、固定开支、销售、生产成本及分成。预览不会改变研究结果或随机序列。若预计结算现金为负，系统会要求再次确认。可先查看科研资助、过桥融资或动态奖励。现金刚好为零仍可继续经营。
 
-## The 17th Stop · 第十七站
+## The Missing Week · 消失的一周
 
-Choose **Play story** when the title appears. The campus file and **Boardroom** open the same story. Use **Settings → Replay opening** to revisit the prologue. The timeline is manual when motion is disabled. The opening vote is available immediately. One more file opens every two quarters. First approval, first launch and first patent expiry each bring the schedule forward by one file. A third launch opens every remaining file. A Patent cliff start credits the inherited approval and launch. You can defer any vote without missing it during the era.
+**Play story** opens the first vote. There are three possible cases at each decision. The campaign seed and your previous choices determine which case you face. Reading and voting leave the clock and trial draws untouched. The most advanced drug leads the story. You can stop a project or license a later-stage candidate. The reporting system is shared across the company. Earlier decisions retain the product you had then. A later-stage start lets you revisit earlier decisions.
 
-Each vote puts one decision in the signed minutes. Your seed and earlier votes select one of three cases per slot. Replaying a campaign and changing a decision can bring a different file to your desk. Reading and voting do not use a study roll or close a quarter. Costs are posted to Other costs when you commit.
+点**进入剧情**开启表决。每次由种子和先前表决从三个议题中选出一个。阅读和表决不消耗季度，也不改变研究随机数。剧情跟随进度最快的药品，可终止项目或引进后期候选药。全公司共用随访系统，已签纪要保留当时的项目。后期场景可回顾早期决定。
 
-点击序幕的进入剧情，或从园区档案和董事会进入剧情。可在设置中重播序幕。关闭动画后手动切换序幕画面。开局即可表决，此后每两季新增一份。首次获批、首次上市、首次专利到期，各提前解锁一份。第三款产品上市后，剩余档案全部开放。专利悬崖会计入接手产品的获批及上市记录。本时代结束前可随时补办。
+| Chapter / 章节 | First vote / 第一次表决 | Second vote / 第二次表决 |
+| --- | --- | --- |
+| Discovery / 新药发现 | First meeting / 首次会议 | Choose a lead / 选定项目 |
+| Clinical trials / 临床试验 | Phase I / I 期 | Phase II / II 期 |
+| Review / 注册审评 | Phase III / III 期 | Approval / 获批 |
+| Launch / 上市 | First launch / 首次上市 | First sales quarter closed / 上市满一季 |
+| Safety / 上市后监测 | Two quarters on sale / 上市满两季 | Four quarters on sale / 上市满四季 |
+| Patent expiry / 专利到期 | Six protected quarters left / 保护期剩六季 | Last protected quarter / 保护期最后一季 |
 
-每份纪要保留当季的投票。初始种子及既往决策决定每个节点的三个议题中出现哪一个。阅读及表决不影响研究随机数，也不消耗季度。收费选项立即计入其他成本。
+The fourth vote decides whether to trace Lia’s call. The eighth decides whether to publish Vale’s draft. Do both and Ren leads an open review with no extra fee. Do one and an outside review costs up to $2M. Do neither and a whistleblower triggers an inquiry costing up to $5M. The ninth vote shows the total including the review. Insurance takes any review cost beyond available funds. The ledger records what you pay under Other costs.
+
+第四票决定是否追查小禾的来电，第八票决定是否公开韦总的草稿。两项都做，任医生主持公开复核，无额外费用。只做一项，外部复核费最多 2 百万。两项都不做，内部举报触发调查，费用最多 5 百万。第九票显示含复核费的总价，复核费超出可用现金的部分由保险承担。实际支出计入其他成本。
 
 | Second vote in each category / 每项累计第二票 | One-time change / 一次性变化 |
 | --- | --- |
@@ -43,9 +52,9 @@ Each vote puts one decision in the signed minutes. Your seed and earlier votes s
 | Supply · 供应 | +2k plant capacity, with normal recurring overhead / 产能增加 2 千，照常计入固定开支 |
 | Control · 自主权 | $5M funding, excluded from sustainable cash flow / 获得 5 百万融资，不计入可持续现金流 |
 
-After 12 votes and at least one launch, sign one of three charters. The charter is binding. The game checks the conditions at the successful close. An audit office needs four Trust votes and quality of 92. A winter service needs four Access and four Supply votes. Employee ownership needs four Control votes and no bridge financing. Missing a condition gives a different outcome for that charter. Finishing unsigned or running out of cash before or after launch accounts for the other three endings.
+After 12 votes and at least one launch, sign one of three charters. The charter is binding. The game checks the conditions at the successful close. Independent oversight needs four Trust votes and quality of 92. Lifelong follow-up needs four Access and four Supply votes. Staff ownership needs four Control votes and no bridge financing. A whistleblower inquiry raises the Trust and Control thresholds to five. Saves that passed this point before version 1.4 retain their original thresholds. Missing a condition gives a different outcome for that charter. Finishing unsigned or running out of cash before or after launch accounts for the other three endings.
 
-完成 12 次投票且至少有一款产品上市，即可选择三项决议之一，签署后无法更改。胜利结算时，独立审计室需要公信力至少 4 票且质量至少 92，冬季渡轮需要可及性和供应各至少 4 票，员工持股需要自主权至少 4 票且未使用过桥融资。未达条件会触发该项决议的另一结局。未签署就获胜、上市前破产和上市后破产另有三个结局。
+完成 12 次投票且至少有一款产品上市，即可选择三项决议之一，签署后无法更改。胜利结算时，独立患者委员会需要公信力至少 4 票且质量至少 92，终身随访需要可及性和供应各至少 4 票，员工持股需要自主权至少 4 票且未使用过桥融资。若因举报触发调查，公信力和自主权的门槛各升至 5 票。旧版已通过该节点的存档沿用原门槛。未达条件会触发该项决议的另一结局。未签署就获胜、上市前破产和上市后破产另有三个结局。
 
 ## Development · 研发
 
@@ -126,14 +135,14 @@ Spend when you commit. At each close, the engine pays operating costs, ships pro
 - 现金不超过 70 时可一次性领取 22 的科研资助。不超过 30 时可一次性融资 36，代价是支付未来全部销售额的 12%。每六季出现一次为期三季的奖励，可选择 5 的现金或运营加成。
 - II 期资产交易以八季为周期。先支付 2 开展尽调，确认估值 23–31 之外还需 0、4、8 或 12 的整合成本。收购增加一个团队。许可引进不含团队。可选首付 8、上市付 6、销售分成 18%，或协商首付 3、上市付 13、销售分成 22%。过桥融资和许可分成叠加。
 
-## Harbour ferry · 港湾渡轮
+## Hospital continuity fund · 医院保供基金
 
 Complete two votes and launch a product to unlock the offer in **Deals**. The inherited Patent cliff product counts. The deposit is booked to Other costs at signature. Fulfilment uses actual shipments divided by all orders for the current quarter. Campaign-wide reliability is a separate metric.
 
 | One bid per era / 每时代一次 | Deposit / 保证金 | Requirement in each of three quarters / 连续三季目标 | Funding / 资助 |
 | --- | ---: | --- | ---: |
-| Coastal / 沿岸 | $2M | At least 90% and 1k shipped / 供货率至少 90%，实际发货至少 1 千份 | $6M |
-| Island / 海岛 | $4M | 100% and at least one broad product shipped / 供货率 100%，且有普惠产品实际发货 | $12M |
+| Supply / 保供 | $2M | At least 90% and 1k shipped / 供货率至少 90%，实际发货至少 1 千份 | $6M |
+| Access / 普惠保供 | $4M | 100% and at least one broad product shipped / 供货率 100%，且有普惠产品实际发货 | $12M |
 
 The signing quarter counts as the first. One missed target or closing the era early ends the contract without payment. All three successful closes earn a single funding payment at the third close. This includes the deposit and is excluded from the four-quarter operating goal. Review the sales forecast again after changing a plan or reserving capacity.
 
@@ -141,9 +150,9 @@ The signing quarter counts as the first. One missed target or closing the era ea
 
 ## Compare moves · 经营推演
 
-Open the quarter date or Boardroom. The baseline is cash after closing without a further purchase. Each alternative assumes only that move, then the same close. It includes the impact on demand, supply, royalties and any qualifying ferry payment. Forecasts expose no future trial results. Selecting an alternative opens the regular decision page for review.
+Open the quarter date or Boardroom. The baseline is cash after closing without a further purchase. Each alternative assumes only that move, then the same close. It includes the impact on demand, supply, royalties and any qualifying hospital funding. Forecasts expose no future trial results. Selecting an alternative opens the regular decision page for review.
 
-点日期或董事会进入经营推演。基准为不再追加决策时的季末现金。每项方案只模拟执行该项后立即结算，包括需求、供货、分成及当季可能获得的渡轮资助。点击方案只会打开相应操作页面，不会自动扣款。
+点日期或董事会进入经营推演。基准为不再追加决策时的季末现金。每项方案只模拟执行该项后立即结算，包括需求、供货、分成及当季可能获得的医院保供资助。点击方案只会打开相应操作页面，不会自动扣款。
 
 ## Upgrade tree · 科技树
 

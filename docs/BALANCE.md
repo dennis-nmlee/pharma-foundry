@@ -1,6 +1,6 @@
 # Campaign checks · 经营模拟测试
 
-The base comparison leaves the optional story file unopened. Its outcomes in version 1.2 match version 1.1. Story-active runs are reported separately below. The engine is pure JavaScript. Run the tests from the repository root with Node.js.
+The base comparison leaves the optional story file unopened. Version 1.4 preserves the original operating targets. Story-active runs are reported separately below. The engine is pure JavaScript. Run the tests from the repository root with Node.js.
 
 ```sh
 node tests/engine.cjs
@@ -82,19 +82,19 @@ The bots count quarter advances as actions and omit menu navigation. This sample
 
 ## Story campaigns · 剧情模拟
 
-Run `node tests/story.cjs --traces` to print one legal action sequence for every ending. This sweep covers four modes, 12 seeds per mode, and eight policies including a deliberate no-development policy. It yielded 330 wins, 53 insolvencies and one open game after 96 quarters. The 48 idle starts account for 47 of the losses. These outcomes test reachability. They do not measure human win rates.
+Run `node tests/story.cjs --traces` to print one legal action sequence for every ending. This sweep covers four modes, 12 seeds per mode, and eight policies including a deliberate no-development policy. It yielded 330 wins, 53 insolvencies and one open game after 96 quarters. These outcomes test reachability. They do not measure human win rates.
 
 | Outcome / 结局 | Count | Example start | Policy |
 | --- | ---: | --- | --- |
-| The locked gate · 落锁的大门 | 41 | Founder 1 | idle |
-| The handover · 交接清单 | 12 | Patent cliff 1 | idle |
-| The sealed archive · 封存的档案 | 48 | Founder 1 | unsigned |
-| The second clock · 第二只钟 | 60 | Founder 1 | trust |
-| The public hearing · 公开听证 | 36 | Founder 1 | second |
-| The winter ferry · 冬季渡轮 | 49 | Founder 1 | ferry |
-| The seasonal line · 季节航线 | 47 | Founder 1 | first |
-| The crew buyout · 船员收购 | 54 | Founder 1 | control |
-| The licence plate · 新的车牌 | 36 | Founder 2 | control |
+| The dark lab · 熄灯的实验室 | 41 | Founder 1 | idle |
+| The transfer list · 移交清单 | 12 | Patent cliff 1 | idle |
+| The empty chair · 空椅子 | 48 | Founder 1 | unsigned |
+| The right to correct · 更正的权利 | 56 | Founder 1 | trust |
+| A seat surrendered · 让出的席位 | 40 | Founder 1 | second |
+| Still on the line · 电话有人接 | 49 | Founder 1 | continuity |
+| Office hours · 仅限工作时间 | 47 | Founder 1 | first |
+| The keys · 交钥匙 | 46 | Founder 1 | control |
+| A familiar voice · 熟悉的声音 | 44 | Founder 2 | control |
 
 A separate `node tests/paths.cjs` run reaches one reproducible checkpoint at quarter 34 in Patent cliff, seed 3. It tries all 4,096 sequences of 12 binary decisions there, then all three charters. The resulting 12,288 branches share the same opening. All six signed outcomes appeared. Each branch reconciled cash at the close and recovered its ending after a save and reload.
 

@@ -1,12 +1,14 @@
-# From industry history to board decisions · 行业事件原型
+# The Missing Week · 消失的一周
 
-The game draws on 36 historical episodes. The playable scenes use invented participants, figures and consequences. The harbour, clinic network, handwritten 17 and all personal conduct in the story are fictional. The links below lead to public historical records, separate from gameplay. The game loads no outside documents.
+The board faces 36 possible decisions drawn from pharmaceutical history. Lia, Dr. Ren, Vale and their company are fictional. The missing week, disputed records and consequences of your votes belong to the game. The sources below describe the historical parallels, including cases the board draws on when it weighs a decision.
 
-本作参考 36 件行业往事。游戏中的人物、数字、决策及后果均为剧情改编。港口、诊所网络、手写的“17”和相关人物行为均为虚构。下列链接仅用于核对历史原型，游戏运行时不会访问外部资料。
+《消失的一周》取材于制药行业的 36 件往事。小禾、任医生、韦总和公司均为虚构。漏访、记录争议和表决后果属于游戏剧情。下列史料对应各项决策的行业原型，有些事件是董事会讨论时参考的先例。
 
-Each chapter contains two votes. Each vote draws one of three possible cases. Select a case title to open its source.
+Each chapter has two votes, with three possible cases per vote. Select a title to open the historical source. The game runs without loading these documents.
 
-## 1 · Research and investment · 研发与投资
+每章表决两次，每次从三个案例中选出一个。点击英文标题可查阅史料。游戏运行时不会加载这些资料。
+
+## 1 · Discovery rights and funding · 研发权益与融资
 
 | # | Case and source | Year | Historical parallel |
 | --- | --- | --- | --- |
@@ -17,7 +19,7 @@ Each chapter contains two votes. Each vote draws one of three possible cases. Se
 | 05 | [An antibiotic at auction](https://www.cidrap.umn.edu/antimicrobial-stewardship/papers-highlight-challenges-solutions-developing-antibiotics) | 2019 | An antibiotic developer filed for bankruptcy ten months after approval. First-half-year sales of the new medicine had fallen short of $1 million. |
 | 06 | [The price after the pledge](https://www.gavi.org/our-impact/evaluation-studies/pneumococcal-amc-outcomes-and-impact-evaluation) | 2007 | Donors committed $1.5 billion to an advance market commitment for childhood pneumococcal vaccines, supporting a market in lower-income countries. |
 
-## 2 · Trial evidence · 试验证据
+## 2 · Trial design and follow-up · 试验设计与随访
 
 | # | Case and source | Year | Historical parallel |
 | --- | --- | --- | --- |
@@ -28,7 +30,7 @@ Each chapter contains two votes. Each vote draws one of three possible cases. Se
 | 11 | [The missing appendix](https://www.bmj.com/content/351/bmj.h4320.full) | 2015 | An independent reanalysis of an adolescent depression trial challenged the original publication’s conclusions about benefit and harm. |
 | 12 | [The promise comes due](https://www.fda.gov/news-events/press-announcements/fda-commissioner-and-chief-scientist-announce-decision-withdraw-approval-makena) | 2023 | A follow-up study failed to confirm benefit for a medicine intended to reduce preterm birth risk. The regulator withdrew its accelerated approval. |
 
-## 3 · Review and readiness · 审评与准备
+## 3 · Review and first shipments · 审评与首批供货
 
 | # | Case and source | Year | Historical parallel |
 | --- | --- | --- | --- |
@@ -39,7 +41,7 @@ Each chapter contains two votes. Each vote draws one of three possible cases. Se
 | 17 | [Two lots cleared](https://www.fda.gov/news-events/press-announcements/fda-takes-steps-increase-availability-covid-19-vaccine) | 2021 | An emergency decision authorized two vaccine batches after reviewing records and testing, while the manufacturing site still awaited broader clearance. |
 | 18 | [A faster review for sale](https://investors.biomarin.com/news/news-details/2014/BioMarin-Announces-Second-Quarter-2014-Financial-Results-07-30-2014/default.aspx) | 2014 | A developer sold a priority review voucher awarded for a rare paediatric disease treatment for $67.5 million. |
 
-## 4 · Access and pricing · 准入与定价
+## 4 · Pricing and disclosure · 定价与信息披露
 
 | # | Case and source | Year | Historical parallel |
 | --- | --- | --- | --- |
@@ -50,18 +52,18 @@ Each chapter contains two votes. Each vote draws one of three possible cases. Se
 | 23 | [The price after midnight](https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202201/t20220102_2581418.html) | 2022 | A rare-disease injection entered public reimbursement at 33,180 per dose, down from roughly 700,000. |
 | 24 | [The missing districts](https://medicinespatentpool.org/news-publications-post/medicines-patent-pool-announces-first-licensing-agreement-with-a-pharmaceutical-company) | 2011 | A patent pool signed its first licence with a pharmaceutical company, defining geographic rights for antiviral medicines. |
 
-## 5 · Supply and safety · 供应与安全
+## 5 · Safety reviews and supply · 安全复核与供应
 
 | # | Case and source | Year | Historical parallel |
 | --- | --- | --- | --- |
 | 25 | [A broken seal](https://www.fda.gov/about-fda/histories-product-regulation/promoting-safe-effective-drugs-100-years) | 1982 | Seven deaths after retail capsule tampering prompted new packaging requirements. |
-| 26 | [The island goes dark](https://www.fda.gov/files/drugs/published/Fifth-Annual-Report-on-Drug-Shortages-for-Calendar-Year-2017.pdf#page=14) | 2017 | Hurricane damage intensified an existing saline shortage and prompted temporary imports. |
+| 26 | [The lights go out](https://www.fda.gov/files/drugs/published/Fifth-Annual-Report-on-Drug-Shortages-for-Calendar-Year-2017.pdf#page=14) | 2017 | Hurricane damage intensified an existing saline shortage and prompted temporary imports. |
 | 27 | [One address, nine labels](https://www.ema.europa.eu/en/documents/press-release/ema-reviewing-medicines-containing-valsartan-zhejiang-huahai-following-detection-impurity_en.pdf#page=1) | 2018 | An impurity detected at an active ingredient supplier prompted recalls of multiple blood pressure medicines. |
 | 28 | [Month eighteen](https://www.ema.europa.eu/en/documents/press-release/emea-statement-following-withdrawal-vioxx_en.pdf#page=1) | 2004 | A pain medicine was withdrawn worldwide after long-term trial data revealed cardiovascular risk. |
 | 29 | [Winter in October](https://pmc.ncbi.nlm.nih.gov/articles/PMC10895544/) | 2022 | An antibiotic shortage beginning in October affected paediatric formulations. |
 | 30 | [The translated carton](https://www.fda.gov/media/168657/download#page=1) | 2023 | A critical oncology drug shortage prompted temporary imports with foreign-language labels. |
 
-## 6 · Exclusivity and control · 专利与控制权
+## 6 · Patent expiry and succession · 专利到期与交接
 
 | # | Case and source | Year | Historical parallel |
 | --- | --- | --- | --- |
