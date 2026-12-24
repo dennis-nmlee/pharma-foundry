@@ -12,6 +12,9 @@
     'Daily date at midnight','Keyboard focus','First award headline','Off-patent price','Story decision and reload','All nine endings',
     'Opening and next vote','Cash comparisons','Harbour ferry bids','Illustration archive'
   ]
+  const runLabel='Run '+labels.length+' checks'
+  $('run').textContent=runLabel
+  $('progress').max=labels.length
   let raw=null,fail=false,reads=0,started=false,running=false
   // Only this frame uses this object. No storage API in the host browser is touched.
   window.pfCheckStore={
@@ -101,7 +104,7 @@
       $('step').textContent=e.message
     }finally{
       controls.forEach(el=>el.disabled=false)
-      $('run').textContent='Run 22 checks'
+      $('run').textContent=runLabel
       running=false;fail=false
     }
   }
