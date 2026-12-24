@@ -1,0 +1,68 @@
+# Pharma Foundry | 百年药企
+
+**[Play on GitHub Pages · 在线游玩](https://dennis-nmlee.github.io/pharma-foundry/)** · [Rules / 玩法](docs/MECHANICS.md) · [Game design / 设计](docs/DESIGN.md) · [Campaign tests / 模拟结果](docs/BALANCE.md) · [Browser tests / 浏览器测试](docs/TESTING.md)
+
+Your first product will lose its patent. Can you get a second one ready before the revenue falls away?
+
+你的第一款产品终将失去专利保护。收入下滑前，下一代产品能及时上市吗？
+
+![Pharma Foundry campus and three opening research cards / 园区与初始候选项目](docs/campus.jpg)
+
+## First turn · 第一回合
+
+Pick one of the three research cards. Pay for discovery and choose a standard or extended study. Press **Next quarter**. Another team can work in parallel, but cash spent today will be unavailable for Phase III. The objective opens the relevant decision and the bell records what happened. On mobile, swipe the project cards or tap **View all**.
+
+选一张研究卡，立项并选择常规或深入研究。点**下一季**结算。另一个团队可以并行推进，但要为 III 期预留资金。点击当前目标进入相应决策，点击铃铛查看事件。手机上可以横滑管线卡片，也可点**查看全部**。
+
+- **Build a pipeline.** Run preclinical and three clinical stages, answer independent review questions and earn approval. 研发包含临床前、三期临床、补充证据与独立审评。
+- **Prepare a launch.** Choose a coverage agreement and fund education, distribution and initial inventory. 选定准入方案，落实教育、配送与首批库存。
+- **Manage a portfolio.** Invest in 14 technologies, negotiate licences or inspect a biotech acquisition before buying. 扩展 14 项科技，协商许可条件，或在收购前开展尽调。
+- **Survive expiry.** Maintain quality and reliable supply, broaden access and achieve positive four-quarter cash flow excluding funding. 专利到期后，兼顾质量、供货及可及性，并在扣除融资后实现四季度正现金流。
+
+![Running portfolio with an expired patent, a commercial launch and a Phase II study / 不同阶段的产品组合](docs/pipeline.jpg)
+
+<p>
+<img src="docs/mobile.jpg" width="280" alt="中文手机竖屏经营界面">
+<img src="docs/decision.jpg" width="280" alt="A mobile Phase I study decision">
+</p>
+
+## Replay · 重玩
+
+The flag menu opens Founder, Turnaround, Patent cliff and Daily challenge. Daily uses the UTC date as a local seed. Every player on the same build starts that day's challenge from the same position. Every win unlocks a starting bonus for a future company up to $25M. Daily ignores bonuses. There is no online leaderboard.
+
+旗帜菜单提供创始人、绝境重生、专利悬崖和每日挑战。每日挑战以 UTC 日期为种子，同一版本同一天的开局相同。每次通关可为后续公司积累启动资金，最多 $25M。每日挑战不使用传承加成，游戏无在线排行榜。
+
+**Privacy and controls.** One autosave per browser origin under `pf.v1`. Starting a new company replaces it after confirmation. Clearing site data removes progress. If storage is blocked, the game can run in memory. No accounts, analytics, external requests or paid services in the game. Sound starts off. Motion follows the device preference on first use. Language, motion and sound can be changed in Settings.
+
+**隐私与操作。** 存档仅保存在当前浏览器和站点，键名为 `pf.v1`。新开局确认后替换原进度。清除网站数据会删除存档。存储被禁用时可在内存中游玩。无需账号，游戏无跟踪、外部请求或付费服务。音效默认关闭，动画初始遵循设备偏好。设置可切换语言、动画与音效。
+
+## Local development · 本地开发
+
+Open `index.html` directly, or use the commands below from the project root for a stable local origin. The static release has no build step. Only the test suite requires Node and Playwright.
+
+直接打开 `index.html`，或在项目根目录运行以下命令并访问本机端口 8080。无需构建，只有自动化测试需要 Node 和 Playwright。
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+```sh
+node tests/engine.cjs 100
+npm install --no-save --package-lock=false playwright@1.62.1
+npx playwright install chromium
+node tests/browser.cjs
+```
+
+Set `CHROMIUM_PATH` to select a specific executable. The simulation is in `engine.js`, UI and storage in `game.js`, SVG art in `art.js`, responsive layout in `style.css`. GitHub Pages can serve the root of `main` directly. Use a relative URL for every asset.
+
+如需指定浏览器路径，可设置 `CHROMIUM_PATH`。模拟引擎、界面与存储、矢量图形、响应式布局分别位于上述四个文件。GitHub Pages 可直接发布 `main` 根目录。所有资源均使用相对路径。
+
+## Scope and credits · 说明与署名
+
+A fictional strategy game. All scenarios, compounds, financial terms, probabilities and timelines are simplified for play. No real patient data, treatment advice, investment guidance or industry benchmarks. The game models abstract evidence points and aggregated quarterly coverage, including repeat coverage. It has no live AI model. Actual human retention and ten-minute average playtime have not been measured.
+
+虚构策略游戏。场景、候选项目、金额、概率及时间均为游戏设定，不代表行业基准，不含真实患者数据，不提供医疗或投资建议。证据以积分表达，累计覆盖包含重复人次。游戏运行时不调用 AI 模型。尚未开展真人留存和平均时长测量。
+
+The project owner supplied the concept and product brief. OpenAI coding assistants developed the game design, simulation, bilingual UI, tests and documentation and iterated on automated playthroughs. The campus artwork was generated with OpenAI image generation. Screenshots come from the running game. DM Sans is bundled under the [SIL Open Font License](assets/OFL.txt).
+
+项目发起人提出游戏概念和产品要求。OpenAI 编程助手负责玩法设计、模拟引擎、双语界面、测试与文档，并根据自动试玩结果迭代。园区美术由 OpenAI 图像生成工具创作，截图来自实际运行的游戏。DM Sans 字体按 SIL 开源字体许可证随附。
