@@ -15,8 +15,8 @@ const PFExhibit = (()=>{
   const h=1024/rows,w=1536/cols,trim=cols===1?0:6
   const pos=[w*(j%cols)+trim,h*Math.floor(j/cols)+trim,w-trim*2,h-trim*2]
   return '<span class="picture '+cls+'" data-art="'+group+'-'+index+'" aria-hidden="true">'+(cols===1?
-   '<img alt="" src="assets/'+asset+'.webp">':
-   '<svg viewBox="'+pos.join(' ')+'" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><image width="1536" height="1024" href="assets/'+asset+'.webp"/></svg>')+'</span>'
+   '<img alt="" src="assets/'+asset+'.webp?v=1.4">':
+   '<svg viewBox="'+pos.join(' ')+'" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><image width="1536" height="1024" href="assets/'+asset+'.webp?v=1.4"/></svg>')+'</span>'
  }
  const counts={wide:6,beats:12,agenda:36,outcome:72,campus:80,end:12}
  return {source,frame,counts}

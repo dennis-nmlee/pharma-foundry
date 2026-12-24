@@ -2,31 +2,26 @@
 
 **[Play on GitHub Pages · 在线游玩](https://dennis-nmlee.github.io/pharma-foundry/)** · [Rules / 玩法](docs/MECHANICS.md) · [Game design / 设计](docs/DESIGN.md) · [Campaign tests / 模拟结果](docs/BALANCE.md) · [Browser tests / 浏览器测试](docs/TESTING.md)
 
-Your first product will lose its patent. Can you get a second one ready before the revenue falls away?
+## 1.4 · The Missing Week | 消失的一周
 
-你的第一款产品终将失去专利保护。收入下滑前，下一代产品能及时上市吗？
+A trial volunteer missed her sixth-week visit because she was in the emergency room. Your investor presentation says nobody reported a problem. Five minutes before a hearing she offers to play the voicemail. What did your company know?
 
-![The first morning at the harbour / 海湾的第一个清晨](assets/harbour.webp)
+小禾在第六周进了急诊，没能按时复诊。给投资人的简报却说没人报告过问题。听证开始前五分钟，她提出播放当晚的留言。你掌管的公司当时知道多少？
 
-## 1.3 · The 17th Stop | 第十七站
+![The research campus at dusk / 暮色中的研发园区](assets/harbour.webp)
 
-The old clinic network had sixteen delivery routes. Why does every yellow dispatch slip bear a handwritten 17?
+Choose **Play story** and cast your first vote. Choose a drug on campus to open the second. Across six chapters, your lead moves from discovery through human trials, review, launch, safety scrutiny and patent expiry. Twelve decisions draw on [36 historical parallels](docs/HISTORY.md). Your choices determine who uncovers the missing call, the cost of the hearing and which commitments survive. There are nine endings.
 
-Choose **Play story** in the opening. New board votes appear as the business grows. Follow the archivist through six chapters and cast 12 votes drawn from [36 historical parallels](docs/HISTORY.md). The votes affect your next agenda, cash, quality, demand and plant. With a product on sale, sign a charter and see which of nine endings your company earns. Votes cost no time. Every case has a free option, and the original business game remains playable throughout.
+点**进入剧情**作出第一次表决，再从园区选定候选药，开启第二次表决。六章故事贯穿新药发现、临床试验、注册审评、药品上市、上市后监测和专利到期。每局从 36 个历史原型中抽取 12 个议题，由你决定谁会发现遗漏的来电、复核开支，以及哪些承诺能够兑现。共有九种结局。
 
-旧诊所网络明明只有十六条配送线路，为什么每张黄色复写联上都写着“17”？
+### Playing the campaign · 剧情操作
 
-在序幕中点**进入剧情**，新的表决会随经营进展自动出现。跟随档案员走过六章故事。每局从 36 个有历史原型的议题中遇到 12 个。表决影响后续议题、现金、质量、需求和产能。有产品上市后签署最终决议，见证九种结局之一。表决不消耗季度，每次都有免费选项。原有经营玩法全程保留。
+- The speaker at the top of the opening enables **Music**. Eleven original tracks cover the prologue, six chapters, urgent decisions and three kinds of ending. They play on demand and pause when you leave the tab. The music setting carries over between visits.
+- Choose **Go to campus** to manage the company directly. Return through the story tab or Boardroom. Settings lets you replay the opening or disable automatic prompts. Signed minutes list your earlier decisions.
+- Tap the quarter date to compare three moves and preview closing cash. After two votes and a launch, make a hospital pledge under **Deals**. Meet it for three consecutive quarters to earn funding.
+- Browse 218 pictures in **Milestones** or **Settings**. Consequences and Finales contain spoilers.
 
-### Inside the harbour · 走进海湾
-
-- **Opening.** Select a scene on the timeline, pause it, or go straight to the first vote. Settings lets you replay the opening or turn automatic votes off. The campus tab and Boardroom always reopen the story.
-- **A changing campus.** Reach Phase II, launch a product and cross the first patent expiry to see the research park grow.
-- **Compare moves.** Tap the date or Boardroom. Preview up to three ways to change your quarter's closing cash without committing funds.
-- **Ferry contracts.** After two story votes and one launch, visit Deals. Make three consecutive qualifying deliveries to collect the funding. You get one bid per era.
-- **Illustration archive.** Browse 218 new pictures from Milestones or Settings. Consequences and Finales contain spoilers. Opening the archive does not advance the clock.
-
-在设置中可重播序幕或关闭自动表决。点园区剧情按钮或进入董事会，随时翻阅档案。进入 II 期、产品上市及专利到期时，园区会逐步扩建。点击日期或董事会中的经营推演，可先比较三种行动的季末现金。首次上市并完成两次表决后，在交易中竞标渡轮航线。连续三季达标即可获得资助。成就和设置中可浏览 218 幅新插画，决策后果和结局含剧透。
+点序幕上方扬声器开启**配乐**。共 11 首原创配乐，涵盖序幕、六章、紧急决策及三类结局，切换到后台时自动暂停。点**前往园区**直接经营，随时可从剧情按钮或董事会返回。设置中可重播序幕或关闭自动提示。点日期可比较季末现金，首次上市并完成两次表决后可在交易中签署医院保供承诺。连续三季达标即可获得资助。成就与设置中可浏览 218 幅插画，决策后果和结局含剧透。
 
 [Run the live checks · 在线复测](https://dennis-nmlee.github.io/pharma-foundry/tests/live.html) · [Verification notes · 测试记录](docs/TESTING.md)
 
@@ -66,7 +61,7 @@ The flag menu opens Founder, Turnaround, Patent cliff and Daily challenge. Daily
 
 **Privacy and controls.** One autosave per browser origin under `pf.v1`. Starting a new company replaces it after confirmation. Clearing site data removes progress. If storage is blocked, the game can run in memory. No accounts, analytics, external requests or paid services in the game. Sound starts off. Motion follows the device preference on first use. Language, motion and sound can be changed in Settings.
 
-**隐私与操作。** 存档仅保存在当前浏览器和站点，键名为 `pf.v1`。新开局确认后替换原进度。清除网站数据会删除存档。存储被禁用时可在内存中游玩。无需账号，游戏无跟踪、外部请求或付费服务。音效默认关闭，动画初始遵循设备偏好。设置可切换语言、动画与音效。
+**隐私与操作。** 存档仅保存在当前浏览器和站点，键名为 `pf.v1`。新开局确认后替换原进度。清除网站数据会删除存档。存储被禁用时可在内存中游玩。无需账号，游戏无跟踪、外部请求或付费服务。配乐默认关闭，动画初始遵循设备偏好。设置可切换语言、动画与配乐。
 
 ## Local development · 本地开发
 
@@ -84,6 +79,7 @@ node tests/finance.cjs 150
 node tests/decisions.cjs
 node tests/storage.cjs
 node tests/story.cjs
+node tests/score.cjs
 node tests/paths.cjs
 node tests/contract.cjs
 node tests/outlook.cjs
@@ -94,6 +90,7 @@ node tests/browser.cjs
 node tests/release.cjs
 node tests/recheck.cjs
 node tests/story-ui.cjs
+node tests/music-ui.cjs
 node tests/premiere.cjs
 ```
 
@@ -107,6 +104,6 @@ A fictional strategy game. All scenarios, compounds, financial terms, probabilit
 
 虚构策略游戏。场景、候选项目、金额、概率及时间均为游戏设定，不代表行业基准，不含真实患者数据，不提供医疗或投资建议。证据以积分表达，累计覆盖包含重复人次。游戏运行时不调用 AI 模型。尚未开展真人留存和平均时长测量。
 
-The project owner supplied the concept and product brief. OpenAI coding assistants developed the game design, simulation, bilingual UI, tests and documentation and iterated on automated playthroughs. The harbour, campus and story illustrations were generated with OpenAI image generation. Screenshots come from the running game. DM Sans is bundled under the [SIL Open Font License](assets/OFL.txt).
+The project owner supplied the concept and product brief. OpenAI coding assistants developed the game design, simulation, bilingual UI, tests and documentation and iterated on automated playthroughs. OpenAI image generation supplied the illustrations. Sound generated the eleven instrumental recordings, levelled and encoded for local playback. Screenshots come from the running game. DM Sans is bundled under the [SIL Open Font License](assets/OFL.txt).
 
-项目发起人提出游戏概念和产品要求。OpenAI 编程助手负责玩法设计、模拟引擎、双语界面、测试与文档，并根据自动试玩结果迭代。海湾、园区和剧情插画由 OpenAI 图像生成工具创作，截图来自实际运行的游戏。DM Sans 字体按 SIL 开源字体许可证随附。
+项目发起人提出游戏概念和产品要求。OpenAI 编程助手负责玩法设计、模拟引擎、双语界面、测试与文档，并根据自动试玩结果迭代。园区与剧情插画由 OpenAI 图像生成工具创作，11 首器乐配乐由 Sound 生成并经音量调整及转码。截图来自实际运行的游戏。DM Sans 字体按 SIL 开源字体许可证随附。

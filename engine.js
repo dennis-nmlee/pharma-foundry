@@ -186,7 +186,12 @@ const F = (() => {
     return need(s,format?{...p,formula:true}:p,1,fullRamp);
   }
 
-  const ferryTerms = [{deposit:2,funding:6},{deposit:4,funding:12}];
+  // Keep the original action IDs and save key so existing pledges settle once.
+  const continuityFund = ['Hospital continuity fund','医院保供基金'];
+  const pledges = [
+    {label:['Sign supply pledge','签署保供承诺'],deposit:2,funding:6},
+    {label:['Sign access pledge','签署普惠保供承诺'],deposit:4,funding:12}
+  ];
   // Only this quarter's actual shipments count. Stock built for later
   // quarters and earlier periods of overperformance cannot fill a gap.
   function service(orders) {
@@ -226,7 +231,7 @@ const F = (() => {
       const {bid,done}=s.ferry;
       const pass=service(result.orders).met[bid];
       result.ferry={...s.ferry,done:done+Number(pass),status:!pass?'failed':done===2?'paid':'active'};
-      if(result.ferry.status==='paid')book(result,'finance',ferryTerms[bid].funding);
+      if(result.ferry.status==='paid')book(result,'finance',pledges[bid].funding);
     }
     return result;
   }
@@ -268,24 +273,24 @@ const F = (() => {
       const tally=shipped+'/'+demand+'k', progress=f.done+'/3';
       let en,zh;
       if(f.status==='paid'){
-        const reward='$'+ferryTerms[f.bid].funding+'M';
+        const reward='$'+pledges[f.bid].funding+'M';
         en='Funding received +'+reward;
         zh='获得资助 +'+reward;
       }else if(f.status==='failed'){
         const gap=f.bid===1&&!broad;
-        en=(gap?'No broad shipment':'Supply target missed')+'. Deposit forfeited.';
+        en=(gap?'No broad-coverage product shipped':'Supply target missed')+'. Deposit forfeited.';
         zh=(gap?'普惠产品未发货':'供货不达标')+'，保证金不予退回。';
       }else if(s.status!=='playing'){
         f.status='failed';
         en='Era ended early. No funding.';
         zh='时代提前结束，未获得资助。';
       }else{
-        en='Delivery confirmed';
-        zh='已确认送达';
+        en='Shipment target met';
+        zh='本季发货达标';
       }
       // Other close entries are dated before the quarter counter rolls over.
-      note(s,'Harbour ferry · '+progress+' · '+tally+' · '+en,
-        '港湾渡轮 · '+progress+' · '+shipped+'/'+demand+' 千份 · '+zh,s.quarter-1);
+      note(s,continuityFund[0]+' · '+progress+' · '+tally+' · '+en,
+        continuityFund[1]+' · '+progress+' · '+shipped+'/'+demand+' 千份 · '+zh,s.quarter-1);
     }
     if (s.status!=='playing')return;
     if (s.deal?.until<=s.quarter || !s.deal && s.quarter%8===1) offer(s);
@@ -412,7 +417,7 @@ const F = (() => {
         }
         if(d===5) {
           if(!p.train)P('train',t('Fund education','资助教育'),3,t('Prepare information for care teams.','为照护团队准备资料。'),false,()=>p.train=true,'other');
-          if(!p.route)P('route',t('Set distribution','安排配送'),3,t('Connect regional supply routes.','建立区域配送路线。'),false,()=>p.route=true,'other');
+          if(!p.route)P('route',t('Set distribution','安排配送'),3,t('Set up deliveries to hospital pharmacies.','安排向医院药房配送。'),false,()=>p.route=true,'other');
           if(p.stock<4 && !j)P('stock',t('Build stock','建立库存'),4,t('1Q · reserve 4k plant capacity','1 季 · 占用 4 千产能'),caps<4&&t('Plant busy','产能不足'),()=>job(p,{kind:'stock',time:1}),'production');
           P('launch',t('Launch','上市'),p.milestone,t('Begin 16Q of patent protection.','开启 16 季专利保护期。'),
             (p.access<0||!p.train||!p.route||p.stock<4||s.quality<80)&&t('Complete preparations first','请完成筹备'),
@@ -438,27 +443,26 @@ const F = (() => {
     A(quality,'qa',t('Train inspectors','培训质检员'),8,t('Quality +6, up to 100.','质量 +6，最高 100。'),s.quality>=100&&no,()=>s.quality=Math.min(100,s.quality+6));
     if(s.ferry||(s.status==='playing'&&s.launches>0&&s.minutes?.votes.length>=2)){
       const f=s.ferry;
-      const bids=[t('Sign coastal route','签约沿岸航线'),t('Sign island route','签约海岛航线')];
-      const terms=[t('Fill ≥90% of orders and ship at least 1k packs','所有订单供货率 ≥90%，至少发货 1 千份'),
-        t('Fill 100% of orders and ship a broad-coverage product','所有订单供货率 100%，且须实际供应普惠产品')];
-      const card=C('deals','ferry',t('Harbour ferry','港湾渡轮'),
+      const terms=[t('Fill ≥90% of orders and ship at least 1k packs','供货率 ≥90%，发货量至少 1 千份'),
+        t('Fill 100% of orders and ship a broad-coverage product','供货率 100%，且须实际供应普惠产品')];
+      const card=C('deals','ferry',t(...continuityFund),
         f?terms[f.bid]+t(' each quarter.','，每季均须达标。'):
-        t('Choose one route for the island clinics. Meet the target three quarters in a row, starting now. One miss forfeits the deposit.','为海岛诊所选一条航线，本季起连续三季达标。仅可签约一次，任一季未达标即失去保证金。'),
-        {active:f?.status==='paid',subtitle:!f?t('One bid per era','每个时代限一次'):f.status==='active'?t('In service','履约中'):
+        t('Hospitals need a steady supply for refills. Choose one pledge and meet it for three quarters starting now. One miss forfeits the deposit.','医院需要稳定供药，患者才能按时续方。选一项承诺，从本季起连续三季达标。任一季未达标即失去保证金。'),
+        {active:f?.status==='paid',subtitle:!f?t('One pledge per era','每个时代限一次'):f.status==='active'?t('Under contract','履约中'):
           f.status==='paid'?t('Funding received','已获资助'):t('Contract closed without funding','合同结束，未获资助')});
-      if(!f)ferryTerms.forEach(({deposit,funding},i)=>{
-        A(card,'ferry:'+i,bids[i],deposit,terms[i]+t(' each quarter for $'+funding+'M total.','，三季达标共获 $'+funding+'M。'),
+      if(!f)pledges.forEach(({label,deposit,funding},i)=>{
+        A(card,'ferry:'+i,t(...label),deposit,terms[i]+t(' each quarter for $'+funding+'M total.','，三季达标共获 $'+funding+'M。'),
           false,()=>{s.ferry={bid:i,start:q,done:0,status:'active'}});
       });
       if(!want){
         card.stats={};
         if(f){
           card.stats[t('Checks passed','达标季度')]=f.done+' / 3';
-          card.stats[t('Funding','资助')]=money(f.status==='failed'?0:ferryTerms[f.bid].funding);
+          card.stats[t('Funding','资助')]=money(f.status==='failed'?0:pledges[f.bid].funding);
         }
         if(!f||f.status==='active'){
           const now=service(settlement(s).orders);
-          card.stats[t('Shipping now','本季预计发货')]=now.shipped+'/'+k(now.demand);
+          card.stats[t('Projected shipments','本季预计发货')]=now.shipped+'/'+k(now.demand);
           card.stats[t('Broad shipments','普惠发货')]=k(now.broad);
           if(f)card.stats[t('If closed now','若现在结算')]=now.met[f.bid]?t('Pass','达标'):t('Fail','违约');
         }

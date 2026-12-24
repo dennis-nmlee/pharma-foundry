@@ -42,7 +42,7 @@ const PFStorage = (() => {
       [0, .18, .22].includes(p.royalty) && [0, 6, 13].includes(p.milestone)
   }
 
-  function validFerry(s) {
+  function validPledge(s) {
     if (!Object.hasOwn(s, 'ferry')) return true
     const f = s.ferry
     if (!record(f) || !integer(f.bid, 0, 1) || !integer(f.start, 1, s.quarter) ||
@@ -101,7 +101,7 @@ const PFStorage = (() => {
       if (!validProject(p) || ids.has(p.id) || !integer(Number(p.id.slice(3)), 101, s.serial - 1)) return false
       ids.add(p.id)
     }
-    return story.valid(s) && validFerry(s) && s.leads.every((p, i) => p.area === i && p.stage === 0 && p.job === null) &&
+    return story.valid(s) && validPledge(s) && s.leads.every((p, i) => p.area === i && p.stage === 0 && p.job === null) &&
       s.projects.filter(p => p.job && p.job.kind !== 'stock').length <= s.teams &&
       s.projects.filter(p => p.job?.kind === 'stock').length * 4 <= s.capacity
   }
@@ -120,6 +120,50 @@ const PFStorage = (() => {
     return out
   }
 
+  // Release 1.3 stored rendered text. Refresh only its recognised entries
+  // after validation. Never replay a vote, post a cost or reroll a project.
+  function refreshLog({minutes, log}) {
+    // The log is newest first and can lose older entries after 48 messages.
+    // The minutes retain every vote in chronological order, including ties.
+    let remaining = minutes?.votes.length ?? 0
+    for (const entry of log) {
+      const [q, en, zh] = entry
+      if (en.startsWith('Board · ')) {
+        remaining--
+      } else if (en.startsWith('File 17 · ')) {
+        const vote = minutes?.votes[--remaining]
+        if (!vote || vote[2] !== q) throw Error('Missing vote')
+        const [label, cn, , cost] = story.cases[vote[0]].options[vote[1]]
+        const spent = cost ? ' −$' + cost + 'M' : ''
+        entry[1] = 'Board · ' + label + spent
+        entry[2] = '董事会 · ' + cn + spent
+      } else if (en.startsWith('Charter · ')) {
+        if (minutes?.mandate == null) throw Error('Missing mandate')
+        const [label, cn] = story.mandates[minutes.mandate][0]
+        entry[1] = 'Legacy · ' + label
+        entry[2] = '最终决议 · ' + cn
+      } else if (en === 'Sign coastal route −$2M') {
+        entry[1] = 'Sign supply pledge −$2M'
+        entry[2] = '签署保供承诺 −$2M'
+      } else if (en === 'Sign island route −$4M') {
+        entry[1] = 'Sign access pledge −$4M'
+        entry[2] = '签署普惠保供承诺 −$4M'
+      } else if (en.startsWith('Harbour ferry · ')) {
+        entry[1] = en.replace(/^Harbour ferry/, 'Hospital continuity fund')
+          .replace('Delivery confirmed', 'Shipment target met')
+          .replace('No broad shipment', 'No broad-coverage product shipped')
+        entry[2] = zh.replace(/^港湾渡轮/, '医院保供基金').replace('已确认送达', '本季发货达标')
+      }
+    }
+  }
+
+  function decode(raw) {
+    const saved = JSON.parse(raw)
+    if (!record(saved) || !validGame(saved.game)) throw Error('Invalid campaign')
+    refreshLog(saved.game)
+    return {game: saved.game, prefs: preferences(saved.prefs)}
+  }
+
   function open(storage) {
     // Access the browser getter inside try blocks. It can throw before getItem runs.
     const device = () => storage ?? localStorage
@@ -132,9 +176,7 @@ const PFStorage = (() => {
     }
     if (snapshot !== null) {
       try {
-        const saved = JSON.parse(snapshot)
-        if (!record(saved) || !validGame(saved.game)) throw Error('Invalid campaign')
-        data = {game: saved.game, prefs: preferences(saved.prefs)}
+        data = decode(snapshot)
       } catch {
         status = 'damaged'
       }
@@ -166,13 +208,13 @@ const PFStorage = (() => {
       try {
         if (prefsOnly && snapshot !== null) {
           // A toggle must never commit a different game or undo an era award.
-          const prior = JSON.parse(snapshot)
+          const prior = decode(snapshot)
           if (JSON.stringify(prior.game) !== JSON.stringify(game)) {
             if (checkSlot()) status = 'unsaved'
             return false
           }
           game = prior.game
-          const old = preferences(prior.prefs)
+          const old = prior.prefs
           for (const k of ['best', 'legacy']) {
             if (k in old) settings[k] = old[k]
           }

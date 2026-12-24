@@ -467,7 +467,6 @@ details p{padding:0 15px 15px}
 .bulletin{max-width:calc(96% - 200px)}
 dialog.story-sheet{width:min(650px,95vw)}
 .file-cover{border-radius:16px;background:radial-gradient(ellipse at 102% 4%,#206561 0,transparent 62%),linear-gradient(120deg,#10213d,#173757);color:#f4f6fb;padding:21px;position:relative;overflow:hidden;isolation:isolate}
-.file-cover:after{content:'17';font:bold 156px/.9 Georgia,serif;color:#ffffff0a;position:absolute;top:-15px;right:-4px;z-index:-1;transform:rotate(-8deg)}
 .file-cover small,.dispatch>small{font-weight:700;font-size:11px;letter-spacing:1.65px;color:#ffdc85;display:block}
 .file-cover h3{font:600 clamp(24px,3vw,33px)/1.12 Georgia,'Songti SC',serif;letter-spacing:-.6px;margin:8px 0 11px}
 .file-cover p{font-size:15px;line-height:1.53;color:#edf9ff}
@@ -493,7 +492,7 @@ dialog.story-sheet{width:min(650px,95vw)}
  dialog.story-sheet{width:100%}
  .case-tab{right:3%;bottom:9px;gap:6px;font-size:13px;padding:5px 8px 5px 6px;min-height:43px}
  .case-tab b{font-size:17px;width:26px;height:29px}
- .case-tab .i{display:none}
+ .case-tab>.i{display:none}
  .case-tab small{font-size:10px}
  .bulletin{max-width:calc(94% - 122px);padding:8px 5px;gap:4px}
  .bulletin>.i:last-child{display:none}
