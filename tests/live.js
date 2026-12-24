@@ -9,7 +9,8 @@
     'Damaged saves','Retry the same scenario','Whole quarters of runway','Launch versus mature demand',
     'Licence terms','Forecast after review','Research focus reward','Repeated pointer events',
     'Expansion forecasts','Inherited expertise','Last completed quarter','Opening high score',
-    'Daily date at midnight','Keyboard focus','First award headline','Off-patent price','Story decision and reload','All nine endings'
+    'Daily date at midnight','Keyboard focus','First award headline','Off-patent price','Story decision and reload','All nine endings',
+    'Opening and next vote','Cash comparisons','Harbour ferry bids','Illustration archive'
   ]
   let raw=null,fail=false,reads=0,started=false,running=false
   // Only this frame uses this object. No storage API in the host browser is touched.
@@ -43,7 +44,7 @@
       if(frame.contentWindow.innerWidth!==w||frame.contentWindow.innerHeight!==h)return reject(Error('Unexpected game viewport'))
       resolve()
     }
-    frame.src='../index.html?qa=1&v=1.2'
+    frame.src='../index.html?qa=1&v=1.3'
   })
   const summaries={}
   const tag=(name,body)=>{

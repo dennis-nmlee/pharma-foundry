@@ -12,7 +12,7 @@ const {pathToFileURL} = require('node:url')
 const {chromium} = require('playwright')
 const F = require('../engine.js')
 const {campaign} = require('./engine.cjs')
-const entry = pathToFileURL(path.resolve(__dirname, '../index.html')).href
+const entry = pathToFileURL(path.resolve(__dirname, '../index.html')).href+'?campus=1'
 const executablePath = process.env.CHROMIUM_PATH
 const errors = []
 const exercised = new Set()

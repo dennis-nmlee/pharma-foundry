@@ -297,4 +297,77 @@ async function checkRelease({F, PFStorage, page, load, saved, fault, overwrite, 
     }
     return '9/9 endings appeared at the expected close. Each route started with a fresh seed and used legal decisions.'
   })
+  await run(23,async()=>{
+    await load(founder())
+    click('.utility [data-open=settings]');click('dialog [data-ui=premiere]')
+    check(visible('#prologue [data-film=story]'),'Opening hidden')
+    click('[data-scene="1"]');click('[data-scene="2"]')
+    check(text('#film-title')==='The yellow slip','Opening navigation failed')
+    click('[data-film=story]')
+    check(visible('[data-art=beats-0]')&&visible('.agenda-shot'),'Opening case missing')
+    click('dialog [data-vote][data-fee="0"]')
+    check(visible('dialog [data-art^=outcome]'),'Decision illustration missing')
+    click('dialog [data-ui=closeStory]')
+    click(next);click(next)
+    check(game().quarter===3&&visible('[data-art=beats-1]'),'Second vote failed to open')
+    return 'The opening led to an illustrated decision. The next vote opened automatically in Q3.'
+  })
+  await run(24,async()=>{
+    await load(founder())
+    const before=game()
+    click('.turn .clock');click('dialog [data-open=outlook]')
+    check(doc().querySelectorAll('dialog .alternative').length===3,'No opening comparison')
+    click('dialog .alternative')
+    check(visible('dialog [data-act^="discover:"]')&&same(before,game()),'Review changed the company')
+    return 'All three opening alternatives were available. Reviewing one left the company unchanged.'
+  })
+  await run(25,async()=>{
+    for(const bid of [0,1]){
+      const s=start('cliff',1)
+      for(let i=0;i<2;i++){
+        const x=PFStory
+        const id=x.view(s).id
+        check(F.vote(s,id,x.cases[id].options.findIndex(a=>!a[3])),'Cannot prepare a ferry offer')
+      }
+      if(bid)play(s,'access:PF-104:0')
+      await load(s)
+      click('.navitem.deals')
+      const sign=action('ferry:'+bid)
+      click(sign);click(back)
+      check(same(game(),s),'Cancelled bid charged a deposit')
+      click(sign);click(accept);click(close)
+      for(let i=0;i<3;i++)click(next)
+      const actual=game()
+      check(actual.ferry?.status==='paid'&&actual.history.at(-1).finance===(bid?12:6),'Ferry cash or status was wrong')
+    }
+    return 'Cancellation kept the deposit. Both three-quarter contracts paid their promised amounts.'
+  })
+  await run(26,async()=>{
+    await load(founder(),'zh')
+    const before=game(),seen=new Set(),urls=new Set()
+    click('.navitem.collection');click('dialog [data-open=gallery]')
+    for(const key of ['wide','beats','agenda','outcome','campus','end']){
+      click('dialog [data-group="'+key+'"]')
+      for(let n=0;n<8;n++){
+        for(const el of doc().querySelectorAll('dialog [data-image] .picture')){
+          const image=el.querySelector('image,img')
+          urls.add(image.getAttribute('href')||image.getAttribute('src'))
+          seen.add(el.dataset.art)
+        }
+        const fwd=find('dialog [data-ui=nextPage]')
+        if(!fwd||fwd.disabled)break
+        click('dialog [data-ui=nextPage]')
+      }
+    }
+    check(seen.size===218&&urls.size===22,'Unexpected illustration count')
+    for(const url of urls){
+      const img=new frame.Image()
+      img.src=url
+      await img.decode()
+      check(img.naturalWidth>=1500,'Small or missing sheet')
+    }
+    click('dialog [data-image]');click('dialog [data-ui=nextArt]')
+    check(visible('.zoom[data-art=end-1]')&&same(before,game()),'Gallery changed game or failed to zoom')
+    return '218 illustrations found. All 22 art files decoded. Browsing in Chinese left the save intact.'
+  })
 }

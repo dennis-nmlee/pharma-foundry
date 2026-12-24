@@ -13,7 +13,7 @@ const fs = require('node:fs')
 const {pathToFileURL} = require('node:url')
 const dir = path.resolve(process.argv[2]||path.resolve(__dirname,'..'))
 const F = require(path.join(dir,'engine.js'))
-const entry = pathToFileURL(path.join(dir,'index.html')).href
+const entry = pathToFileURL(path.join(dir,'index.html')).href+'?campus=1'
 const slot = 'pf.v1'
 const next = '.turn [data-act="next"]'
 const close = 'dialog [data-ui=close]'

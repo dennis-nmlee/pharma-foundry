@@ -7,7 +7,7 @@ const { chromium } = require('playwright')
 const { pathToFileURL } = require('node:url')
 const F = require('../engine.js')
 const S = require('../story.js')
-const entry = pathToFileURL(require.resolve('../index.html')).href
+const entry = pathToFileURL(require.resolve('../index.html')).href+'?campus=1'
 const clone = structuredClone
 const advance = (s,id) => assert.ok(F.act(s,id), id)
 

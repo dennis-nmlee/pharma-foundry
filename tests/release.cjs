@@ -5,7 +5,7 @@ const assert = require('node:assert/strict')
 const { chromium } = require('playwright')
 const { pathToFileURL } = require('node:url')
 const F = require('../engine.js')
-const entry = pathToFileURL(require.resolve('../index.html')).href
+const entry = pathToFileURL(require.resolve('../index.html')).href+'?campus=1'
 const slot = 'pf.v1'
 const errors = []
 const game = async p => p.evaluate(key => JSON.parse(localStorage.getItem(key)).game, slot)
